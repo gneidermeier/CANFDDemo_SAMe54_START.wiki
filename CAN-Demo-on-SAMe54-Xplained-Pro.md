@@ -1,10 +1,10 @@
 Welcome to the CANFDDemo_SAMe54_START wiki!
 
-Setting up the board
+# Setting up the board
 Connect board to PC with micro-USB cable connected to "DEBUG USB" on the board.
 Open a serial communication terminal emulator program and set the vcom port, configure serial to 115200-
 
-Generating starter project
+# Setting up starter project
 https://start.atmel.com/#
 "BROWSE EXAMPLES"
 Filter by keyword e.g. "CAN FD", category "Communication" and/or Board: e.g. "SAM E54 Xplained Pro"
@@ -19,7 +19,7 @@ On the left side of screen, choose "CLOCKS" from the three tabs to open the CLOC
 
 The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN module from GCLK2 at 40Mhz. DPLL0 seems to be driven from XOSC32K which theoretically result in DPLL0 output at ~120Mhz. However, START does not properly handle the setting of 'Loop Divider Ratio' (integer part == 3661, i.e. (32.768k * (3661 + 1) -> 120Mhz) and the configuration fails.
 
-
+# Fix DPLL clock config
 1) Click the checkbox in 'External Crystal Oscillator' to enable XOSC1.
 2) Click the checkbox in 'Generic clock generator 1' to enable GCLK1.
 3) Click "gear" in 'Generic clock generator 1' and select XOSC1 as Generic clock generator 1 source.
@@ -33,3 +33,12 @@ The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN mo
 ![Clock Configurator](images/clockconfigurator.png)
 
 
+Setting up CAN bus
+Requires PC with CAN-bus hardware adapter and suitable communication software.
+ 
+A minimal CAN-bus topology consists of a pair of signal wires (CAN-high and CAN-low), with each end of the physical bus terminated by a 120ohm resistor. The SAMe54 xPlained board features a ATA6561 CAN transceiver with connection pads at PB12/PB13. CAN-L connected by white wire, CAN-H connected by red wire and 120ohm termination resistor soldered to the JST connector pins. The PC is connected by means of the PEAK USB-CAN adapter, with CAN-L soldered to pin-2 of female d-sub, CAN-H soldered to pin-7 of female d-sub, and 120 ohm termination resistor soldered across the pins. See images below 
+
+
+
+Reference:
+[SAM E54 Xplained Pro User's Guide](http://ww1.microchip.com/downloads/en/devicedoc/70005321a.pdf)
