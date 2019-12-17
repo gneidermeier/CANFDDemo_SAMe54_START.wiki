@@ -67,6 +67,42 @@ Refer to CLOCK CONFIGURATOR diagram above.
 6) Still on DASHBOARD tab, under BASIC CONFIGURATION section set Prescaler: drop-down to "Divide by 1024" and length of one timer tick in uS should be 1000 (default)
 7) Click GENERATE PROJECT. 
 
+8) Add code to bring up the timer driver:
+* In main(), prior to entery into infinite _while()_ loop, add the following 
+*  `TIMER_0_example();`
+* Right-click or Alt+G to see that this function is implemented in the generated file _driver_examples.c_
+* Add test code in timer task callbacks e.g. 
+
+`static void TIMER_0_task1_cb(const struct timer_task *const timer_task)`
+`{`
+	`printf("TIMER_0_task1_cb\r\n");`
+`}`
+
+* To demonstrate periodic transmission of CAN message on the timer callback ...
+* Paste the following prior to the infinite while() in main():
+
+`hri_can_set_CCCR_INIT_bit(CAN_0.dev.hw);
+while (hri_can_get_CCCR_INIT_bit(CAN_0.dev.hw) == 0);
+hri_can_set_CCCR_CCE_bit(CAN_0.dev.hw);
+hri_can_clear_CCCR_FDOE_bit(CAN_0.dev.hw);
+hri_can_clear_CCCR_BRSE_bit(CAN_0.dev.hw);
+
+TIMER_0_example();`
+
+* Timer callbacks with output to CAN-bus as well as terminal:
+
+`static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
+{
+	static int n;
+	printf("TIMER_0_task1_cb  %d\r\n", n++);
+}
+
+static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
+{
+	CAN_0_example();
+}`
+
+
 
 Reference:
 [SAM E54 Xplained Pro User's Guide](http://ww1.microchip.com/downloads/en/devicedoc/70005321a.pdf)
