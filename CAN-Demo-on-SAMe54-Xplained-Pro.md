@@ -49,7 +49,7 @@ A minimal CAN-bus topology consists of a pair of signal wires (CAN-high and CAN-
 * Download [PcanView.exe](https://www.peak-system.com/produktcd/Tools/PCAN-View/PcanView.exe) (Windows standalone executable, no install required) 
 * Install PEAK drivers
 * Launch PCAN-View, be sure _PCAN-USB: Device_ indicated under Available PCAN hardware. Leave default Bit rate 500k. Click OK.
-* CAN Demo should be running on e54 board. Option Menu should be showing in serial terminal program. With serial terminal window in focus, 'a' key sends a standard can message with standard ID 0x469. 
+* CAN Demo should be running on e54 board. Option Menu should be showing in serial terminal program. With serial terminal window in focus, 'a' key sends a standard CAN message with ID 469h. 
 
 Each time the message with CAN-ID 469h is sent, the Cycle Time and Count should update indicating that PCAN-View successfully received the message sent from the SAMe54 board.
 
@@ -102,6 +102,23 @@ static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
 	CAN_0_example();
 }`
 
+### Adding LED
+In `TIMER_0_task1_cb()` ... 
+`gpio_toggle_pin_level(GPIO(GPIO_PORTC, 18));`
+
+Using code from LED Flasher example copied from `system_init();`:
+
+`	// GPIO on PC18
+
+	gpio_set_pin_level(LED0,	true);
+
+	// Set pin direction to output
+	gpio_set_pin_direction(LED0, GPIO_DIRECTION_OUT);
+
+	gpio_set_pin_function(LED0, GPIO_PIN_FUNCTION_OFF);`
+
+Next:
+# Testing up CAN-bus receiver
 
 
 Reference:
