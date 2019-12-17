@@ -41,6 +41,7 @@ A minimal CAN-bus topology consists of a pair of signal wires (CAN-high and CAN-
 * Install PEAK drivers
 * Launch PCAN-View, be sure _PCAN-USB: Device_ indicated under Available PCAN hardware. Leave default Bit rate 500k. Click OK.
 * CAN Demo should be running on e54 board. Option Menu should be showing in serial terminal program. With serial terminal window in focus, 'a' key sends a standard can message with standard ID 0x469. 
+
 Each time the message with CAN-ID 469h is sent, the Cycle Time and Count should update indicating that PCAN-View successfully received the message sent from the SAMe54 board.
 ![PCAN-View receive](images/PCAN-View_rx.png)
 
