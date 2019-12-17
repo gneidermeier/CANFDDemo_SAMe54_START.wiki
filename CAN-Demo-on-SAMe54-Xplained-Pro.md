@@ -16,20 +16,23 @@ Open a serial communication terminal emulator program and configure Virtual COM 
 * Select "CAN FD Demo", Download Selected Example
 * In Atmel Studio, "File | Import | Atmel Start Project" and select _CAN FD Demo.atzip_
 * Build (F7) and Debug (F5) ... board seemingly does nothing - welcome to a non-working CAN-bus project!
-* Choose "Project | Re-Configure Atmel Start Project" .. the "Atmel START" tab opens in Atmel Studio.
-* On the left side of screen, choose CLOCKS from the three tabs to open the CLOCK CONFIGURATOR interface.
-* The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN module from GCLK2 at 40Mhz. DPLL0 to be driven from XOSC32K which theoretically result in DPLL0 output at ~120Mhz. However, START does not properly handle the setting of 'Loop Divider Ratio' (integer part == 3661, i.e. (32.768k * (3661 + 1) -> 120Mhz) and the configuration fails.
 
 ### Fix DPLL clock config
-1) Click the checkbox in 'External Crystal Oscillator' to enable XOSC1.
-2) Click the checkbox in 'Generic clock generator 1' to enable GCLK1.
-3) Click _gear_ icon in 'Generic clock generator 1' and select XOSC1 as Generic clock generator 1 source.
-4) In 'Generic clock generator 1, enter 12 in Generic clock generator 1 division. Click Close.
-5) Click _gear_ icon in DPLL0 Configuration box, choose "Generic Clock Generator 1" as Reference Clock Source
-6) In DPLL0 Configuration box, enter 0 in Loop Divider Ratio Fractional Part.
-7) In DPLL0 Configuration box, enter 119 in Loop Divider Ratio Integer Part.
-8) In DPLL0 Configuration box, set Reference Clock Selection to "GCLK clock reference". Click Close. DPLL0 should indicate ~120 Mhz (see image below).
-9) Click GENERATE PROJECT. Project Summary dialog advises that a few files would be overwritten (this is OK right now but be aware that of the possibility of overwriting files you have locally modified). Click OK.
+
+* The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN module from GCLK2 at 40Mhz. DPLL0 to be driven from XOSC32K which theoretically result in DPLL0 output at ~120Mhz. However, START does not properly handle the setting of 'Loop Divider Ratio' (integer part == 3661, i.e. (32.768k * (3661 + 1) -> 120Mhz) and the configuration fails.
+
+
+1) Choose "Project | Re-Configure Atmel Start Project" .. the "Atmel START" tab opens in Atmel Studio.
+2) On the left side of the tab, choose CLOCKS from the three tabs to open the CLOCK CONFIGURATOR interface.
+3) Click the checkbox in 'External Crystal Oscillator' to enable XOSC1.
+4) Click the checkbox in 'Generic clock generator 1' to enable GCLK1.
+5) Click _gear_ icon in 'Generic clock generator 1' and select XOSC1 as Generic clock generator 1 source.
+6) In 'Generic clock generator 1, enter 12 in Generic clock generator 1 division. Click Close.
+7) Click _gear_ icon in DPLL0 Configuration box, choose "Generic Clock Generator 1" as Reference Clock Source
+8) In DPLL0 Configuration box, enter 0 in Loop Divider Ratio Fractional Part.
+9) In DPLL0 Configuration box, enter 119 in Loop Divider Ratio Integer Part.
+10) In DPLL0 Configuration box, set Reference Clock Selection to "GCLK clock reference". Click Close. DPLL0 should indicate ~120 Mhz (see image below).
+11) Click GENERATE PROJECT. Project Summary dialog advises that a few files would be overwritten (this is OK right now but be aware that of the possibility of overwriting files you have locally modified). Click OK.
 
 ![Clock Configurator](images/clockconfigurator.png)
 
@@ -53,6 +56,16 @@ Each time the message with CAN-ID 469h is sent, the Cycle Time and Count should 
 ![PCAN-View receive](images/PCAN-View_rx.png)
 
 
+### Setting a Timer 
+
+Refer to CLOCK CONFIGURATOR diagram above.
+1) Choose "Project | Re-Configure Atmel Start Project" .. the "Atmel START" tab opens in Atmel Studio
+2) On DASHBOARD tab click **+** icon next to "Add software component" - OR - on CLOCK CONFIGURATOR  tab, click **+** icon next to COMPONENTS 
+3) In ADD SOFTWARE COMPONENTS dialog, expand Drivers and scroll to Timers, click **+** icon, click "Add component(s)"
+4) Click back to DASHBOARD tab, click _gear_ icon in TIMER_0 component that was just added.
+5) Select TC0 in the Instance drop-down and under CLOCKS section select "Generic clock generator 0 (120 MHz) under the drop-down labeled TC: 
+6) Still on DASHBOARD tab, under BASIC CONFIGURATION section set Prescaler: drop-down to "Divide by 1024" and length of one timer tick in uS should be 1000 (default)
+7) Click GENERATE PROJECT. 
 
 
 Reference:
