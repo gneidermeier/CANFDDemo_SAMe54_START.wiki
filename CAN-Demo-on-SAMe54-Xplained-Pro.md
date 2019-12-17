@@ -6,16 +6,19 @@ Open a serial communication terminal emulator program and configure Virtual COM 
 
 ### Setting up starter project
 Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and choose "BROWSE EXAMPLES"
+***
 Filter by keyword e.g. "CAN FD", category "Communication" and/or Board: e.g. "SAM E54 Xplained Pro"
+***
 Select "CAN FD Demo", Download Selected Example
-
+***
 In Atmel Studio, "File | Import | Atmel Start Project" and select "CAN FD Demo.atzip"
-
+***
 Build (F7) and debug (F5) ... board seemingly does nothing - welcome to a non-working CAN-bus project!
-
+***
 Choose "Project | Re-Configure Atmel Start Project" .. the "Atmel START" tab opens in Atmel Studio.
+***
 On the left side of screen, choose "CLOCKS" from the three tabs to open the CLOCK CONFIGURATOR interface.
-
+***
 The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN module from GCLK2 at 40Mhz. DPLL0 seems to be driven from XOSC32K which theoretically result in DPLL0 output at ~120Mhz. However, START does not properly handle the setting of 'Loop Divider Ratio' (integer part == 3661, i.e. (32.768k * (3661 + 1) -> 120Mhz) and the configuration fails.
 
 ### Fix DPLL clock config
