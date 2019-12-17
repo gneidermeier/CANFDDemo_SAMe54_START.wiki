@@ -30,5 +30,6 @@ The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN mo
 8) In DPLL0 Configuration box, set Reference Clock Selection to "GCLK clock reference". Click Close. DPLL0 should indicate ~120 Mhz (see image below).
 9) Click "GENERATE PROJECT". Project Summary dialog advises that a few files would be overwritten (this is OK right now but on future projects, possible that regenerating the project could overwrite files you have locally modified). Click OK.
 
+![Clock Configurator](images/clockconfigurator.png)
 
 
