@@ -36,5 +36,16 @@ A minimal CAN-bus topology consists of a pair of signal wires (CAN-high and CAN-
 ![CAN-bus SAMe54](images/same54_can_term.png)
 ![CAN-bus PC USB](images/peak_can_term.png)
 
+### Setup CAN-bus monitoring on PC
+* Download [PcanView.exe](https://www.peak-system.com/produktcd/Tools/PCAN-View/PcanView.exe) (Windows standalone executable, no install required) 
+* Install PEAK drivers
+* Launch PCAN-View, be sure _PCAN-USB: Device_ indicated under Available PCAN hardware. Leave default Bit rate 500k. Click OK.
+* CAN Demo should be running on e54 board. Option Menu should be showing in serial terminal program. With serial terminal window in focus, 'a' key sends a standard can message with standard ID 0x469. 
+
+
+
+
+
+
 Reference:
 [SAM E54 Xplained Pro User's Guide](http://ww1.microchip.com/downloads/en/devicedoc/70005321a.pdf)
