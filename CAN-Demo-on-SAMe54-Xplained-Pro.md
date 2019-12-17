@@ -4,6 +4,12 @@ Welcome to the CANFDDemo_SAMe54_START wiki!
 Connect board to PC with micro-USB cable connected to "DEBUG USB" on the board.
 Open a serial communication terminal emulator program and configure Virtual COM port to 115200-
 
+### Setting up the USB-CAN interface
+* Follow manufacturer instructions to install device driver software
+* PEAK downloads can be obtained from the [Produkt CD](https://www.peak-system.com/produktcd/) web page
+* Warning from manufacturer _**Do not use a USB extension cable to connect the PCANUSB adapter to the computer**_
+* Also note warning **_Install the driver before you connect the adapter to the computer_** 
+
 ### Setting up starter project
 * Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and choose "BROWSE EXAMPLES"
 * Filter by keyword e.g. "CAN FD", category "Communication" and/or Board: e.g. "SAM E54 Xplained Pro"
@@ -43,6 +49,7 @@ A minimal CAN-bus topology consists of a pair of signal wires (CAN-high and CAN-
 * CAN Demo should be running on e54 board. Option Menu should be showing in serial terminal program. With serial terminal window in focus, 'a' key sends a standard can message with standard ID 0x469. 
 
 Each time the message with CAN-ID 469h is sent, the Cycle Time and Count should update indicating that PCAN-View successfully received the message sent from the SAMe54 board.
+
 ![PCAN-View receive](images/PCAN-View_rx.png)
 
 
