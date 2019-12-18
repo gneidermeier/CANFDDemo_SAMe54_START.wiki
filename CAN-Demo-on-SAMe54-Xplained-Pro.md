@@ -167,6 +167,7 @@ void CAN_0_rx_callback(struct can_async_descriptor *const descr)
 }
 ```
 
+Verify on terminal emulator that the SAMe54 is receiving the message sent from PCAN-View. 
 
 Reference:
 [SAM E54 Xplained Pro User's Guide](http://ww1.microchip.com/downloads/en/devicedoc/70005321a.pdf)
