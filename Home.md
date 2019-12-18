@@ -17,6 +17,3 @@ Requirements:
 * [SAM E54 Xplained Pro User's Guide](http://ww1.microchip.com/downloads/en/devicedoc/70005321a.pdf)
 * [SAM_E54_Xplained_Pro_Design_Documentation (schematics)](https://www.microchip.com/DevelopmentTools/ProductDetails/ATSAME54-XPRO)
 * [ATSAME54 product page](https://www.microchip.com/wwwproducts/en/ATSAME54P20A)
-
-
-Society of Automotive Engineers standard [SAE J1939](https://en.wikipedia.org/wiki/SAE_J1939) is the vehicle bus recommended practice used for communication and diagnostics among vehicle components.
