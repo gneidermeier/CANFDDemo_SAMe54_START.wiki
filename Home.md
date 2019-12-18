@@ -16,3 +16,5 @@ Requirements:
 * [SAM E54 Xplained Pro User's Guide](http://ww1.microchip.com/downloads/en/devicedoc/70005321a.pdf)
 * [SAM_E54_Xplained_Pro_Design_Documentation (schematics)](https://www.microchip.com/DevelopmentTools/ProductDetails/ATSAME54-XPRO)
 * [ATSAME54 product page](https://www.microchip.com/wwwproducts/en/ATSAME54P20A)
+* [MCU Starter Projects](https://github.com/ataradov/mcu-starter-projects) "Simple starter projects for bare-metal MCU development" ... highly recommended
+
