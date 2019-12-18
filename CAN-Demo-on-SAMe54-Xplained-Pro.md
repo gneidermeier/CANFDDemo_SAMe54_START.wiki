@@ -1,8 +1,16 @@
 Welcome to the CANFDDemo_SAMe54_START wiki!
 
+Purpose of this information is to document the learning activity with the [SAM E54 Xplained Pro](https://www.microchip.com/developmenttools/ProductDetails/ATSAME54-XPRO) eval board.
+
+Requirements:
+* SAM E54 Xplained Pro eval board
+* Micro USB cable (not supplied with the board)
+* Computer with [Atmel Studio](https://www.microchip.com/mplab/avr-support/atmel-studio-7) installed
+* Terminal emulator program
+
 ### Setting up the board
-Connect board to PC with micro-USB cable connected to "DEBUG USB" on the board.
-Open a serial communication terminal emulator program and configure Virtual COM port to 115200-
+* Connect board to PC with micro-USB cable connected to "DEBUG USB" on the board.
+* Open a serial communication terminal emulator program and configure Virtual COM port to 115200-
 
 ### Setting up the USB-CAN interface
 * Follow manufacturer instructions to install device driver software
