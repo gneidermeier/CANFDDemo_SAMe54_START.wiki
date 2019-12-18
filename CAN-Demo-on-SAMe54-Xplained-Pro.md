@@ -82,7 +82,7 @@ Add code to bring up the timer driver:
 	while (1) {
 ```
 
-`TIMER_0_example()` is found to be implemented in the generated file _driver_examples.c_
+`TIMER_0_example()` is found to be implemented in the generated file _driver_examples.c_ - the timer task callback functions can also be found there. Add a _printf_ to see the triggering of the timer callback on the terminal emulator: 
 
 ```
 static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
@@ -91,7 +91,7 @@ static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
 }
 ```
 
-Demonstrate periodic transmission of CAN message on the timer0 (task2) callback by calling `CAN_0_example()` (also implemented in the generated file _driver_examples.c_)
+Periodic transmission of CAN message on timer0 (task2) callback can be demonstrated by calling `CAN_0_example()` (also implemented in the generated file _driver_examples.c_)
 
 ```
 static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
@@ -100,7 +100,7 @@ static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
 }
 ```
 
-The START example code configures the CAN device for FD/BR (flexible data rate and flexible bit rate) which is a relatively new feature add to CAN and not germain to this example - add the following to disable FD/BR functionality - paste the following prior to the infinite while() in main():
+The START example code configures the CAN device for FD/BR (flexible data rate and flexible bit rate) which is a relatively new feature add to CAN and not germain to this example - add the following to disable FD/BR functionality - paste the following prior to the infinite _while()_ in `main()`:
 
 ```
 	/* Disable the FDOE and BRSE from register configuration */
@@ -115,21 +115,34 @@ The START example code configures the CAN device for FD/BR (flexible data rate a
 	TIMER_0_example();
 ```
 
-Try running the program now and confirm receipt of CAN message in PCANView.
+Try running the program now and confirm receipt of CAN message in PCANView (Cycle Time ~200mS and Count continuously incremented).
 
 
-### Adding LED
-In `TIMER_0_task1_cb()`:
- 
-`gpio_toggle_pin_level(GPIO(GPIO_PORTC, 18));`
-
-Set pin PC18 GPIO direction to output (pin C of PDEC connector):
+### Adding GPIO pin function (LED)
+SAMe54 Xplained board provides one yellow user LED which can be driven by GPIO pin PC18. This pin is mapped to pin C of the onboard 'PDEC' connector. The LED can be toggled on the timer callback and in addition to seeing the blinking LED, the signal can be measured directly by connecting a scope to pin-C of the PDEC connector. The setup code to set the pin GPIO function can be inserted prior to the infinite _while()_ in `main()`:
 
 ```
-gpio_set_pin_level(LED0, true);
-gpio_set_pin_direction(LED0, GPIO_DIRECTION_OUT);
-gpio_set_pin_function(LED0, GPIO_PIN_FUNCTION_OFF);`
+	// GPIO on PC18
+#define LED0 GPIO(GPIO_PORTC, 18)
+	gpio_set_pin_level(LED0, true);
+
+	// Set pin direction to output
+	gpio_set_pin_direction(LED0, GPIO_DIRECTION_OUT);
+	gpio_set_pin_function(LED0, GPIO_PIN_FUNCTION_OFF);
+
+	/* Disable the FDOE and BRSE from register configuration */
 ```
+
+Add the line to toggle the pin in `TIMER_0_task1_cb()`:
+
+```
+static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
+{
+//	printf("TIMER_0_task1_cb  %d\r\n", n++);
+	gpio_toggle_pin_level(GPIO(GPIO_PORTC, 18));
+}
+```
+
 
 Next:
 # Testing CAN-bus receiver
