@@ -69,28 +69,33 @@ Refer to CLOCK CONFIGURATOR diagram above.
 
 8) Add code to bring up the timer driver:
 * In main(), prior to entery into infinite _while()_ loop, add the following 
-*  `TIMER_0_example();`
+   `TIMER_0_example();`
 * Right-click or Alt+G to see that this function is implemented in the generated file _driver_examples.c_
 * Add test code in timer task callbacks e.g. 
 
-`static void TIMER_0_task1_cb(const struct timer_task *const timer_task)`
-`{`
-	`printf("TIMER_0_task1_cb\r\n");`
-`}`
+```
+static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
+{
+	printf("TIMER_0_task1_cb\r\n");
+}
+```
 
 To demonstrate periodic transmission of CAN message on the timer callback, paste the following prior to the infinite while() in main():
 
-`hri_can_set_CCCR_INIT_bit(CAN_0.dev.hw);
+```
+hri_can_set_CCCR_INIT_bit(CAN_0.dev.hw);
 while (hri_can_get_CCCR_INIT_bit(CAN_0.dev.hw) == 0);
 hri_can_set_CCCR_CCE_bit(CAN_0.dev.hw);
 hri_can_clear_CCCR_FDOE_bit(CAN_0.dev.hw);
 hri_can_clear_CCCR_BRSE_bit(CAN_0.dev.hw);
 
 TIMER_0_example();`
+```
 
 Timer callbacks with output to CAN-bus as well as terminal:
 
-`static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
+```
+static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
 {
 	static int n;
 	printf("TIMER_0_task1_cb  %d\r\n", n++);
@@ -99,7 +104,8 @@ Timer callbacks with output to CAN-bus as well as terminal:
 static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
 {
 	CAN_0_example();
-}`
+}
+```
 
 ### Adding LED
 In `TIMER_0_task1_cb()`:
@@ -108,9 +114,11 @@ In `TIMER_0_task1_cb()`:
 
 Set pin PC18 GPIO direction to output (pin C of PDEC connector):
 
-`gpio_set_pin_level(LED0,	true);
+```
+gpio_set_pin_level(LED0, true);
 gpio_set_pin_direction(LED0, GPIO_DIRECTION_OUT);
 gpio_set_pin_function(LED0, GPIO_PIN_FUNCTION_OFF);`
+```
 
 Next:
 # Testing CAN-bus receiver
