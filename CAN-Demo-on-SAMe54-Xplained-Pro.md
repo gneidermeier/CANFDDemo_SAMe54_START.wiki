@@ -29,8 +29,7 @@ Requirements:
 * Build (F7) and Debug (F5) ... board seemingly does nothing - welcome to a non-working CAN-bus project!
 
 ### Fix DPLL clock config
-* The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN module from GCLK2 at 40Mhz. DPLL0 to be driven from XOSC32K which theoretically result in DPLL0 output at ~120Mhz. However, START does not properly handle the setting of 'Loop Divider Ratio' (integer part == 3661, i.e. (32.768k * (3661 + 1) -> 120Mhz) and the configuration fails.
-
+The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN module from GCLK2 at 40Mhz. DPLL0 to be driven from XOSC32K which theoretically result in DPLL0 output at ~120Mhz. However, START does not properly handle the setting of 'Loop Divider Ratio' (integer part == 3661, i.e. (32.768k * (3661 + 1) -> 120Mhz) and the configuration fails.
 
 1) Choose "Project | Re-Configure Atmel Start Project" .. the "Atmel START" tab opens in Atmel Studio.
 2) On the left side of the tab, choose CLOCKS from the three tabs to open the CLOCK CONFIGURATOR interface.
@@ -48,24 +47,23 @@ Requirements:
 
 
 ### Connecting the CAN-bus
-Requires PC with CAN-bus hardware adapter and suitable communication software.
- 
 A minimal CAN-bus topology consists of a pair of signal wires (CAN-high and CAN-low), with each end of the physical bus terminated by a 120ohm resistor. The SAMe54 xPlained board features a ATA6561 CAN transceiver with connection pads at PB12/PB13. CAN-L connected by white wire, CAN-H connected by red wire and 120ohm termination resistor soldered to the JST connector pins. The PC is connected by means of the PEAK USB-CAN adapter, with CAN-L soldered to pin-2 of female d-sub, CAN-H soldered to pin-7 of female d-sub, and 120 ohm termination resistor soldered across the pins. See images below 
 
 ![CAN-bus SAMe54](images/same54_can_term.png)
 ![CAN-bus PC USB](images/peak_can_term.png)
 
 ### Monitoring CAN-bus on PC
-* Download [PcanView.exe](https://www.peak-system.com/produktcd/Tools/PCAN-View/PcanView.exe) (Windows standalone executable, no install required) 
-* Install PEAK drivers
-* Launch PCAN-View, be sure _PCAN-USB: Device_ indicated under Available PCAN hardware. Leave default Bit rate 500k. Click OK.
-* CAN Demo should be running on e54 board. Option Menu should be showing in serial terminal program. With serial terminal window in focus, 'a' key sends a standard CAN message with ID 469h. 
+Please ensure that the CAN-USB adapter, device drivers, and CAN-bus monitoring software supported by your particular adapter hardware are installed. This tutorial assumes the use of PEAK USB-CAN adapter and PCAN-View monitoring software.
 
+* Launch PCAN-View, be sure _PCAN-USB: Device_ indicated under Available PCAN hardware. 
+* Leave default Bit rate 500k. Click OK.
+
+CAN Demo should be running on e54 board. Option Menu should be showing in serial terminal program. With serial terminal window in focus, 'a' key sends a standard CAN message with ID 469h. 
 Each time the message with CAN-ID 469h is sent, the Cycle Time and Count should update indicating that PCAN-View successfully received the message sent from the SAMe54 board.
 
 ![PCAN-View receive](images/PCAN-View_rx.png)
 
-### Setting timer to implement a periodic message transmission 
+### Installing a timer to implement a periodic message transmission 
 Refer to CLOCK CONFIGURATOR diagram above.
 1) Choose "Project | Re-Configure Atmel Start Project" .. the "Atmel START" tab opens in Atmel Studio
 2) On DASHBOARD tab click **+** icon next to "Add software component" - OR - on CLOCK CONFIGURATOR  tab, click **+** icon next to COMPONENTS 
@@ -74,7 +72,8 @@ Refer to CLOCK CONFIGURATOR diagram above.
 5) Select TC0 in the Instance drop-down and under CLOCKS section select "Generic clock generator 0 (120 MHz) under the drop-down labeled TC: 
 6) Still on DASHBOARD tab, under BASIC CONFIGURATION section set Prescaler: drop-down to "Divide by 1024" and length of one timer tick in uS should be 1000 (default)
 7) Click GENERATE PROJECT. 
-8) Add code to bring up the timer driver:
+
+Add code to bring up the timer driver:
 * In main(), prior to entry into infinite _while()_ loop, add the following 
    `TIMER_0_example();`
 * Right-click or Alt+G to see that this function is implemented in the generated file _driver_examples.c_
