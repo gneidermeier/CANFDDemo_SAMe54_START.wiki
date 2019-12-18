@@ -169,7 +169,4 @@ void CAN_0_rx_callback(struct can_async_descriptor *const descr)
 
 Verify on terminal emulator that the SAMe54 is receiving the message sent from PCAN-View. 
 
-Reference:
-[SAM E54 Xplained Pro User's Guide](http://ww1.microchip.com/downloads/en/devicedoc/70005321a.pdf)
 
-Society of Automotive Engineers standard [SAE J1939](https://en.wikipedia.org/wiki/SAE_J1939) is the vehicle bus recommended practice used for communication and diagnostics among vehicle components.
