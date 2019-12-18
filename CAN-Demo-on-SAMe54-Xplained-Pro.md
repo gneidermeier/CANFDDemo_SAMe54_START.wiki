@@ -1,4 +1,6 @@
-This guide has been created to help setup a demo of the [SAM E54 Xplained Pro](https://www.microchip.com/developmenttools/ProductDetails/ATSAME54-XPRO) eval board interfaced to CAN-bus. This tutorial may also serve as a very superficial introduction to [Atmel START](https://start.atmel.com/)  web based graphical configuration tool.
+This guide has been created to help setup a demo of the [SAM E54 Xplained Pro](https://www.microchip.com/developmenttools/ProductDetails/ATSAME54-XPRO) eval board interfaced to CAN-bus. This tutorial may also serve as a very superficial introduction to [Atmel START](https://start.atmel.com/) web based graphical configuration tool.
+
+[CAN](https://en.wikipedia.org/wiki/CAN_bus) is a "multi-master serial bus standard for connecting Electronic Control Units [ECUs]" - please refer to the linked Wikipedia article or other resource if not familiar with CAN-bus.
 
 Requirements:
 * SAM E54 Xplained Pro eval board
@@ -131,3 +133,4 @@ Next:
 
 Reference:
 [SAM E54 Xplained Pro User's Guide](http://ww1.microchip.com/downloads/en/devicedoc/70005321a.pdf)
+Society of Automotive Engineers standard [SAE J1939](https://en.wikipedia.org/wiki/SAE_J1939) is the vehicle bus recommended practice used for communication and diagnostics among vehicle components.
