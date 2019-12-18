@@ -78,8 +78,7 @@ Refer to CLOCK CONFIGURATOR diagram above.
 	`printf("TIMER_0_task1_cb\r\n");`
 `}`
 
-* To demonstrate periodic transmission of CAN message on the timer callback ...
-* Paste the following prior to the infinite while() in main():
+To demonstrate periodic transmission of CAN message on the timer callback, paste the following prior to the infinite while() in main():
 
 `hri_can_set_CCCR_INIT_bit(CAN_0.dev.hw);
 while (hri_can_get_CCCR_INIT_bit(CAN_0.dev.hw) == 0);
@@ -89,7 +88,7 @@ hri_can_clear_CCCR_BRSE_bit(CAN_0.dev.hw);
 
 TIMER_0_example();`
 
-* Timer callbacks with output to CAN-bus as well as terminal:
+Timer callbacks with output to CAN-bus as well as terminal:
 
 `static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
 {
