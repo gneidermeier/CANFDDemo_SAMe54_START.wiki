@@ -58,7 +58,7 @@ Please ensure that the CAN-USB adapter, device drivers, and CAN-bus monitoring s
 * Launch PCAN-View, be sure _PCAN-USB: Device_ indicated under Available PCAN hardware. 
 * Leave default Bit rate 500k. Click OK.
 
-CAN Demo should be running on e54 board. Option Menu should be showing in serial terminal program. With serial terminal window in focus, 'a' key sends a standard CAN message with ID 469h. 
+CAN Demo should be running on e54 board. Option Menu should be showing in serial terminal program. With serial terminal window in focus, '**a**' key sends a standard CAN message with CAN-ID 469h. 
 Each time the message with CAN-ID 469h is sent, the Cycle Time and Count should update indicating that PCAN-View successfully received the message sent from the SAMe54 board.
 
 ![PCAN-View receive](images/PCAN-View_rx.png)
@@ -119,11 +119,11 @@ Try running the program now and confirm receipt of CAN message in PCANView (Cycl
 
 
 ### Adding GPIO pin function (LED)
-SAMe54 Xplained board provides one yellow user LED which can be driven by GPIO pin PC18. This pin is mapped to pin C of the onboard 'PDEC' connector. The LED can be toggled on the timer callback and in addition to seeing the blinking LED, the signal can be measured directly by connecting a scope to pin-C of the PDEC connector. The setup code to set the pin GPIO function can be inserted prior to the infinite _while()_ in `main()`:
+SAMe54 Xplained board provides one yellow user LED which can be driven by GPIO pin PC18. This pin is mapped to pin C of the onboard 'PDEC' connector. The LED can be toggled on the timer callback and in addition to seeing the blinking LED, the signal can be measured directly by connecting a scope to pin-C of the PDEC connector. Insert the code to setup the GPIO pin function prior to the infinite _while()_ in `main()`:
 
 ```
 	// GPIO on PC18
-#define LED0 GPIO(GPIO_PORTC, 18)
+	#define LED0 GPIO(GPIO_PORTC, 18)
 	gpio_set_pin_level(LED0, true);
 
 	// Set pin direction to output
@@ -133,7 +133,9 @@ SAMe54 Xplained board provides one yellow user LED which can be driven by GPIO p
 	/* Disable the FDOE and BRSE from register configuration */
 ```
 
-Add the line to toggle the pin in `TIMER_0_task1_cb()`:
+Note: did not add the GPIO setup code for PC18 (LED) in `system_init()` - _driver_init.c_ would be overwritten if START is reconfigured)
+ 
+Now add the line to toggle the pin in `TIMER_0_task1_cb()`:
 
 ```
 static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
