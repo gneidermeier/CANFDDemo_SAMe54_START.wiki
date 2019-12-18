@@ -11,17 +11,17 @@ Requirements:
 * CAN-bus monitoring software: if using the PEAK PCAN-USB Adapter, please download [PcanView.exe](https://www.peak-system.com/produktcd/Tools/PCAN-View/PcanView.exe) (Windows standalone executable, no install required)
 * Optional: [BUSMASTER](https://rbei-etas.github.io/busmaster/) an Open Source Software tool to Simulate, Analyze and Test data bus systems such as CAN - BUSMASTER is compatible with the PEAK PCAN-USB Adapter. 
 
-### Setting up the board
+### Setting up the SAMe54 Xplained eval board
 * Connect board to PC with micro-USB cable connected to "DEBUG USB" on the board.
 * Open a serial communication terminal emulator program and configure Virtual COM port to 115200-
 
-### Setting up the USB-CAN interface
+### Installing the USB-CAN adapter
 * Follow manufacturer instructions to install device driver software
 * PEAK downloads can be obtained from the [Produkt CD](https://www.peak-system.com/produktcd/) web page
 * Warning from manufacturer _**Do not use a USB extension cable to connect the PCANUSB adapter to the computer**_
 * Also note warning **_Install the driver before you connect the adapter to the computer_** 
 
-### Setting up starter project
+### Generating starter project
 * Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and choose "BROWSE EXAMPLES"
 * Filter by keyword e.g. "CAN FD", category "Communication" and/or Board: e.g. "SAM E54 Xplained Pro"
 * Select "CAN FD Demo", Download Selected Example
@@ -100,7 +100,7 @@ static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
 }
 ```
 
-The START example code configures the CAN device for FD/BR (flexible data rate and flexible bit rate) which is a relatively new feature add to CAN and not germain to this example - add the following to disable FD/BR functionality - paste the following prior to the infinite _while()_ in `main()`:
+The START example code configures the CAN device for FD/BR (flexible data rate and flexible bit rate) which is a relatively new feature add to CAN and not germane to this example - add the following to disable FD/BR functionality - paste the following prior to the infinite _while()_ in `main()`:
 
 ```
 	/* Disable the FDOE and BRSE from register configuration */
@@ -115,7 +115,7 @@ The START example code configures the CAN device for FD/BR (flexible data rate a
 	TIMER_0_example();
 ```
 
-Try running the program now and confirm receipt of CAN message in PCANView (Cycle Time ~200mS and Count continuously incremented).
+Try running the program now and confirm receipt of periodic CAN messages in PCANView (Cycle Time ~200mS and Count continuously incremented).
 
 
 ### Adding GPIO pin function (LED)
@@ -147,9 +147,28 @@ static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
 
 
 Next:
-# Testing CAN-bus receiver
+# Testing SAMe54 CAN-bus receiver
+In PCAN-View, open the New Transmit Message dialog box.
+Enter the CAN message ID and up to 8 bytes of data. Set the cycle time to e.g. 1000mS. See image below.
+
+![PCAN-View_tx](images/PCAN-View_tx.png)
+
+Modify `CAN_0_rx_callback()` as shown below:
+
+```
+void CAN_0_rx_callback(struct can_async_descriptor *const descr)
+{
+	...
+	can_async_read(descr, &msg);
+	
+	printf("%04X: %02X %02X %02X %02X %02X %02X %02X %02X\r\n", 
+		msg.id, data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7]);
+	return;
+}
+```
 
 
 Reference:
 [SAM E54 Xplained Pro User's Guide](http://ww1.microchip.com/downloads/en/devicedoc/70005321a.pdf)
+
 Society of Automotive Engineers standard [SAE J1939](https://en.wikipedia.org/wiki/SAE_J1939) is the vehicle bus recommended practice used for communication and diagnostics among vehicle components.
