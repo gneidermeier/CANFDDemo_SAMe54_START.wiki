@@ -103,22 +103,17 @@ static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
 }`
 
 ### Adding LED
-In `TIMER_0_task1_cb()` ... 
+In `TIMER_0_task1_cb()`: 
 `gpio_toggle_pin_level(GPIO(GPIO_PORTC, 18));`
 
-Using code from LED Flasher example copied from `system_init();`:
+Set pin PC18 GPIO direction to output (pin C of PDEC connector):
 
-`	// GPIO on PC18
-
-	gpio_set_pin_level(LED0,	true);
-
-	// Set pin direction to output
-	gpio_set_pin_direction(LED0, GPIO_DIRECTION_OUT);
-
-	gpio_set_pin_function(LED0, GPIO_PIN_FUNCTION_OFF);`
+`gpio_set_pin_level(LED0,	true);
+gpio_set_pin_direction(LED0, GPIO_DIRECTION_OUT);
+gpio_set_pin_function(LED0, GPIO_PIN_FUNCTION_OFF);`
 
 Next:
-# Testing up CAN-bus receiver
+# Testing CAN-bus receiver
 
 
 Reference:
