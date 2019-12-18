@@ -74,44 +74,49 @@ Refer to CLOCK CONFIGURATOR diagram above.
 7) Click GENERATE PROJECT. 
 
 Add code to bring up the timer driver:
-* In main(), prior to entry into infinite _while()_ loop, add the following 
-   `TIMER_0_example();`
-* Right-click or Alt+G to see that this function is implemented in the generated file _driver_examples.c_
-* Add test code in timer task callbacks e.g. 
+* In `main()`, prior to entering infinite _while()_ loop, add the invocation of the timer0 setup code i.e.:
+ 
+```
+	TIMER_0_example();
+
+	while (1) {
+```
+
+`TIMER_0_example()` is found to be implemented in the generated file _driver_examples.c_
 
 ```
 static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
 {
-	printf("TIMER_0_task1_cb\r\n");
+	printf(" hello TIMER_0_task1_cb\r\n");
 }
 ```
 
-To demonstrate periodic transmission of CAN message on the timer callback, paste the following prior to the infinite while() in main():
+Demonstrate periodic transmission of CAN message on the timer0 (task2) callback by calling `CAN_0_example()` (also implemented in the generated file _driver_examples.c_)
 
 ```
-hri_can_set_CCCR_INIT_bit(CAN_0.dev.hw);
-while (hri_can_get_CCCR_INIT_bit(CAN_0.dev.hw) == 0);
-hri_can_set_CCCR_CCE_bit(CAN_0.dev.hw);
-hri_can_clear_CCCR_FDOE_bit(CAN_0.dev.hw);
-hri_can_clear_CCCR_BRSE_bit(CAN_0.dev.hw);
-
-TIMER_0_example();`
-```
-
-Timer callbacks with output to CAN-bus as well as terminal:
-
-```
-static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
-{
-	static int n;
-	printf("TIMER_0_task1_cb  %d\r\n", n++);
-}
-
 static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
 {
 	CAN_0_example();
 }
 ```
+
+The START example code configures the CAN device for FD/BR (flexible data rate and flexible bit rate) which is a relatively new feature add to CAN and not germain to this example - add the following to disable FD/BR functionality - paste the following prior to the infinite while() in main():
+
+```
+	/* Disable the FDOE and BRSE from register configuration */
+	hri_can_set_CCCR_INIT_bit(CAN_0.dev.hw);
+	while (hri_can_get_CCCR_INIT_bit(CAN_0.dev.hw) == 0)
+			;
+	hri_can_set_CCCR_CCE_bit(CAN_0.dev.hw);
+
+	hri_can_clear_CCCR_FDOE_bit(CAN_0.dev.hw);
+	hri_can_clear_CCCR_BRSE_bit(CAN_0.dev.hw);
+
+	TIMER_0_example();
+```
+
+Try running the program now and confirm receipt of CAN message in PCANView.
+
 
 ### Adding LED
 In `TIMER_0_task1_cb()`:
