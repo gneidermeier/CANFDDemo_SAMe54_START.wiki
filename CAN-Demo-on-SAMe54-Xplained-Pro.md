@@ -103,7 +103,8 @@ static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
 }`
 
 ### Adding LED
-In `TIMER_0_task1_cb()`: 
+In `TIMER_0_task1_cb()`:
+ 
 `gpio_toggle_pin_level(GPIO(GPIO_PORTC, 18));`
 
 Set pin PC18 GPIO direction to output (pin C of PDEC connector):
