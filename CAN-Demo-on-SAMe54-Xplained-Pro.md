@@ -1,12 +1,13 @@
-Welcome to the CANFDDemo_SAMe54_START wiki!
-
-Purpose of this information is to document the learning activity with the [SAM E54 Xplained Pro](https://www.microchip.com/developmenttools/ProductDetails/ATSAME54-XPRO) eval board.
+This guide has been created to help setup a demo of the [SAM E54 Xplained Pro](https://www.microchip.com/developmenttools/ProductDetails/ATSAME54-XPRO) eval board interfaced to CAN-bus. This tutorial may also serve as a very superficial introduction to [Atmel START](https://start.atmel.com/)  web based graphical configuration tool.
 
 Requirements:
 * SAM E54 Xplained Pro eval board
 * Micro USB cable (not supplied with the board)
 * Computer with [Atmel Studio](https://www.microchip.com/mplab/avr-support/atmel-studio-7) installed
 * Terminal emulator program
+* USB-CAN interface: we are using the [PEAK-System Technik PCAN-USB Adapter](https://phytools.com/products/pcan-usb-adapter-isolated)
+* CAN-bus monitoring software: if using the PEAK PCAN-USB Adapter, please download [PcanView.exe](https://www.peak-system.com/produktcd/Tools/PCAN-View/PcanView.exe) (Windows standalone executable, no install required)
+* Optional: [BUSMASTER](https://rbei-etas.github.io/busmaster/) an Open Source Software tool to Simulate, Analyze and Test data bus systems such as CAN - BUSMASTER is compatible with the PEAK PCAN-USB Adapter. 
 
 ### Setting up the board
 * Connect board to PC with micro-USB cable connected to "DEBUG USB" on the board.
@@ -26,7 +27,6 @@ Requirements:
 * Build (F7) and Debug (F5) ... board seemingly does nothing - welcome to a non-working CAN-bus project!
 
 ### Fix DPLL clock config
-
 * The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN module from GCLK2 at 40Mhz. DPLL0 to be driven from XOSC32K which theoretically result in DPLL0 output at ~120Mhz. However, START does not properly handle the setting of 'Loop Divider Ratio' (integer part == 3661, i.e. (32.768k * (3661 + 1) -> 120Mhz) and the configuration fails.
 
 
@@ -45,7 +45,7 @@ Requirements:
 ![Clock Configurator](images/clockconfigurator.png)
 
 
-### Setting up CAN-bus
+### Connecting the CAN-bus
 Requires PC with CAN-bus hardware adapter and suitable communication software.
  
 A minimal CAN-bus topology consists of a pair of signal wires (CAN-high and CAN-low), with each end of the physical bus terminated by a 120ohm resistor. The SAMe54 xPlained board features a ATA6561 CAN transceiver with connection pads at PB12/PB13. CAN-L connected by white wire, CAN-H connected by red wire and 120ohm termination resistor soldered to the JST connector pins. The PC is connected by means of the PEAK USB-CAN adapter, with CAN-L soldered to pin-2 of female d-sub, CAN-H soldered to pin-7 of female d-sub, and 120 ohm termination resistor soldered across the pins. See images below 
@@ -53,7 +53,7 @@ A minimal CAN-bus topology consists of a pair of signal wires (CAN-high and CAN-
 ![CAN-bus SAMe54](images/same54_can_term.png)
 ![CAN-bus PC USB](images/peak_can_term.png)
 
-### Setup CAN-bus monitoring on PC
+### Monitoring CAN-bus on PC
 * Download [PcanView.exe](https://www.peak-system.com/produktcd/Tools/PCAN-View/PcanView.exe) (Windows standalone executable, no install required) 
 * Install PEAK drivers
 * Launch PCAN-View, be sure _PCAN-USB: Device_ indicated under Available PCAN hardware. Leave default Bit rate 500k. Click OK.
@@ -63,9 +63,7 @@ Each time the message with CAN-ID 469h is sent, the Cycle Time and Count should 
 
 ![PCAN-View receive](images/PCAN-View_rx.png)
 
-
-### Setting a Timer 
-
+### Setting timer to implement a periodic message transmission 
 Refer to CLOCK CONFIGURATOR diagram above.
 1) Choose "Project | Re-Configure Atmel Start Project" .. the "Atmel START" tab opens in Atmel Studio
 2) On DASHBOARD tab click **+** icon next to "Add software component" - OR - on CLOCK CONFIGURATOR  tab, click **+** icon next to COMPONENTS 
@@ -74,9 +72,8 @@ Refer to CLOCK CONFIGURATOR diagram above.
 5) Select TC0 in the Instance drop-down and under CLOCKS section select "Generic clock generator 0 (120 MHz) under the drop-down labeled TC: 
 6) Still on DASHBOARD tab, under BASIC CONFIGURATION section set Prescaler: drop-down to "Divide by 1024" and length of one timer tick in uS should be 1000 (default)
 7) Click GENERATE PROJECT. 
-
 8) Add code to bring up the timer driver:
-* In main(), prior to entery into infinite _while()_ loop, add the following 
+* In main(), prior to entry into infinite _while()_ loop, add the following 
    `TIMER_0_example();`
 * Right-click or Alt+G to see that this function is implemented in the generated file _driver_examples.c_
 * Add test code in timer task callbacks e.g. 
