@@ -42,5 +42,46 @@ If serial console output as expected, and also LED toggling every half second, t
 ADD SOFTWARE COMPONENTS ... expand 'Middleware', expand 'RTOS', select 'FreeRTOS V10.0.0' and click 'Add component(s)'
 Click GENERATE PROJECT (no changes made to default component configuration)
 
+In 'main.c' add code setup the RTOS task
+```
+#define TASK_LED_STACK_SIZE (108 / sizeof(portSTACK_TYPE))
+#define TASK_LED_STACK_PRIORITY (tskIDLE_PRIORITY + 1)
+static TaskHandle_t      xCreatedLedTask;
 
+static void task_led(void *p)
+{
+	(void)p;
+	for (;;) {
+		gpio_toggle_pin_level(LED0);
+		os_sleep(500);
+	}
+}
+
+
+/**
+ * \brief Create OS task for LED blinking
+ */
+static void task_led_create(void)
+{
+	/* Create task to make led blink */
+	if (xTaskCreate(task_led, "Led", TASK_LED_STACK_SIZE, NULL, TASK_LED_STACK_PRIORITY, &xCreatedLedTask) != pdPASS) {
+		while (1) {
+			;
+		}
+	}
+}
+```
+
+Also in main.c, create the RTOS task and start the scheduler:
+
+```
+int main(void)
+{
+	atmel_start_init();
+
+	task_led_create();
+	vTaskStartScheduler();
+```
+
+Execution will block at _vTaskStartScheduler()_ so the infinite while() in _main()_ is superfluous.
 
