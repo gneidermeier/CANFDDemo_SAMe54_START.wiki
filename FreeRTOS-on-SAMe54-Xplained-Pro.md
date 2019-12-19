@@ -91,10 +91,42 @@ ADD SOFTWARE COMPONENTS ... expand 'Drivers', select 'CAN' and click 'Add compon
 Click GENERATE PROJECT (no changes made to default component configuration)
 
 Change:
-Instance: to CAN1
-CLOCKS CAN: change to "Generic clock generator 1"
+Instance: to CAN1   ????????????????????????????????????????
+CLOCKS CAN: change to "Generic clock generator 2"
 Change COMPONENT SIGNALS RX: TX: to PB13 & PB12 respectively
-Change Data Quality of Service" to "Sensitive latency"
 
+Change Data Quality of Service" to "Sensitive latency"   ??????????????????????
+
+Enable GCLK1, source from XOSC1, divide by 12 (1Mhz out)
+Enable DPLL1, source from GCLK1, set LDRFP 0 and LDRIP 119, Reference Clock Selection 'GCLK clock reference'
+Enable GCLK2, source from DPLL0, uncheck "Divide Selection:" and enter '3' in Generic Clcok Generator Enable:  (output to CAN should be at 40Mhz)
 Click GENERATE PROJECT 
+
+
+
+atmel_start_pins.h:
+```
+#define CAN_STDBY GPIO(GPIO_PORTC, 13)
+```
+
+driver_init.c:
+```
+// found in CANFD demo ... hmmm 
+
+	// GPIO on PC13
+
+	gpio_set_pin_level(CAN_STDBY,
+	                   // <y> Initial level
+	                   // <id> pad_initial_level
+	                   // <false"> Low
+	                   // <true"> High
+	                   false);
+
+	// Set pin direction to output
+	gpio_set_pin_direction(CAN_STDBY, GPIO_DIRECTION_OUT);
+
+	gpio_set_pin_function(CAN_STDBY, GPIO_PIN_FUNCTION_OFF);
+```
+
+
 
