@@ -36,6 +36,7 @@ int main(void)
 	}
 }
 ```
+
 If serial console output as expected, and also LED toggling every half second, then advise checkin to SCM (new files created by Atmel START configurator.
 
 ### Adding FreeRTOS component
@@ -43,6 +44,7 @@ ADD SOFTWARE COMPONENTS ... expand 'Middleware', expand 'RTOS', select 'FreeRTOS
 Click GENERATE PROJECT (no changes made to default component configuration)
 
 In 'main.c' add code setup the RTOS task
+
 ```
 #define TASK_LED_STACK_SIZE (108 / sizeof(portSTACK_TYPE))
 #define TASK_LED_STACK_PRIORITY (tskIDLE_PRIORITY + 1)
@@ -57,10 +59,6 @@ static void task_led(void *p)
 	}
 }
 
-
-/**
- * \brief Create OS task for LED blinking
- */
 static void task_led_create(void)
 {
 	/* Create task to make led blink */
@@ -84,4 +82,19 @@ int main(void)
 ```
 
 Execution will block at _vTaskStartScheduler()_ so the infinite while() in _main()_ is superfluous.
+
+### Adding support for CAN bus
+Please check [CAN FD guide](CAN-Demo-on-SAMe54-Xplained-Pro) for more detail how to setup CAN-bus. 
+Here I am going to show the CAN component added by Atmel START, and then use the RTOS to drive the periodic CAN transmission from the board.
+
+ADD SOFTWARE COMPONENTS ... expand 'Drivers', select 'CAN' and click 'Add component(s)'
+Click GENERATE PROJECT (no changes made to default component configuration)
+
+Change:
+Instance: to CAN1
+CLOCKS CAN: change to "Generic clock generator 1"
+Change COMPONENT SIGNALS RX: TX: to PB13 & PB12 respectively
+Change Data Quality of Service" to "Sensitive latency"
+
+Click GENERATE PROJECT 
 
