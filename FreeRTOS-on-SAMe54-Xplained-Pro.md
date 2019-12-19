@@ -13,7 +13,7 @@ Requirements:
 * In Atmel Studio, "File | Import | Atmel Start Project" and select _LED flasher.atzip_
 * Build (F7) and Debug (F5)
 
-
+### Adding Target IO component
 ADD SOFTWARE COMPONENTS -> STDIO Redirect .. click 'Add component(s)' (TARGET_IO driver dependency automatically added)
 Change Instance: SERCOM0 to SERCOM2
 Change COMPONENT SIGNALS RX: TX: to PB24 & PB25 respectively
@@ -37,4 +37,10 @@ int main(void)
 }
 ```
 If serial console output as expected, and also LED toggling every half second, then advise checkin to SCM (new files created by Atmel START configurator.
+
+### Adding FreeRTOS component
+ADD SOFTWARE COMPONENTS ... expand 'Middleware', expand 'RTOS', select 'FreeRTOS V10.0.0' and click 'Add component(s)'
+Click GENERATE PROJECT (no changes made to default component configuration)
+
+
 
