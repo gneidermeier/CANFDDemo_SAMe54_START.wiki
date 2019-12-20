@@ -35,12 +35,12 @@ The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN mo
 2) On the left side of the tab, choose CLOCKS from the three tabs to open the CLOCK CONFIGURATOR interface.
 3) Click the checkbox in 'External Crystal Oscillator' to enable XOSC1.
 4) Click the checkbox in 'Generic clock generator 1' to enable GCLK1.
-5) Click _gear_ icon in 'Generic clock generator 1' and select XOSC1 as Generic clock generator 1 source.
-6) In 'Generic clock generator 1, enter 12 in Generic clock generator 1 division. Click Close.
+5) Click _gear_ icon in 'Generic clock generator 1' to open CLOCK SETTINGS dialog and select XOSC1 as Generic clock generator 1 source.
+6) In CLOCK SETTINGS dialog, enter 12 in Generic clock generator 1 division. Click Close (1 MHz should be indicated).
 7) Click _gear_ icon in DPLL0 Configuration box, choose "Generic Clock Generator 1" as Reference Clock Source
 8) In DPLL0 Configuration box, enter 0 in Loop Divider Ratio Fractional Part.
 9) In DPLL0 Configuration box, enter 119 in Loop Divider Ratio Integer Part.
-10) In DPLL0 Configuration box, set Reference Clock Selection to "GCLK clock reference". Click Close. DPLL0 should indicate ~120 Mhz (see image below).
+10) In DPLL0 Configuration box, set Reference Clock Selection to "GCLK clock reference". Click Close. DPLL0 should indicate 120 Mhz sourced to GCLK2. GCLK2 should indicate 40MHz sourced to CAN (see image below).
 11) Click GENERATE PROJECT. Project Summary dialog advises that a few files would be overwritten (this is OK right now but be aware that of the possibility of overwriting files you have locally modified). Click OK.
 
 ![Clock Configurator](images/clockconfigurator.png)
