@@ -13,40 +13,6 @@ Requirements:
 * In Atmel Studio, "File | Import | Atmel Start Project" and select _LED flasher.atzip_
 * Build (F7) and Debug (F5)
 
-### Adding Target IO component
-* ADD SOFTWARE COMPONENTS -> expand 'Middleware', expand 'Utilities', select 'STDIO Redirect' .. click 'Add component(s)' (TARGET_IO driver dependency automatically added)
-* Click _gear_ icon on TARGET_IO component
-* Under COMPONENT SETTINGS, change Instance to SERCOM2
-* Change COMPONENT SIGNALS RX: TX: to PB24 & PB25 respectively
-* Change Baud rate: to 115200
-* Click enable GCLK3 to source the "Slow" clock to Target IO, and click _gear_ icon, set  source GCLK3 to XOSC32K and set division: to 1. Click close - output frequency of GCLK3 should be 32.768 kHz
-* Click GENERATE PROJECT
-* Click OK on Project Summary dialog
-
-Try inserting a _printf()_ in the loop and check for output on terminal emulator:
-
-```
-int main(void)
-{
-	atmel_start_init();
-	int dddd = 0;
-	while (true) {
-		printf("%x\r\n", dddd++);
-		delay_ms(500);
-		gpio_toggle_pin_level(LED0);
-	}
-}
-```
-
-If serial console output as expected, and also LED toggling every half second, then advise checkin to SCM (new files created by Atmel START configurator)
-
-
-### Adding CAN (or add RTOS first?)
-
-* First change GCLK2 source to emit 40Mhz to CAN ??????????????????
-
-* Change COMPONENT SIGNALS RX: TX: to PB13 & PB12 respectively
-
 
 
 ### Adding FreeRTOS component
@@ -93,6 +59,8 @@ int main(void)
 
 Execution will block at _vTaskStartScheduler()_ so the infinite while() in _main()_ is superfluous.
 
+
+
 ### Adding support for CAN bus
 Please check [CAN FD guide](CAN-Demo-on-SAMe54-Xplained-Pro) for more detail how to setup CAN-bus. 
 Here I am going to show the CAN component added by Atmel START, and then use the RTOS to drive the periodic CAN transmission from the board.
@@ -111,7 +79,6 @@ Enable GCLK1, source from XOSC1, divide by 12 (1Mhz out)
 Enable DPLL1, source from GCLK1, set LDRFP 0 and LDRIP 119, Reference Clock Selection 'GCLK clock reference'
 Enable GCLK2, source from DPLL0, uncheck "Divide Selection:" and enter '3' in Generic Clcok Generator Enable:  (output to CAN should be at 40Mhz)
 Click GENERATE PROJECT 
-
 
 
 atmel_start_pins.h:
@@ -138,5 +105,44 @@ driver_init.c:
 	gpio_set_pin_function(CAN_STDBY, GPIO_PIN_FUNCTION_OFF);
 ```
 
+
+### Reconfigure main clock for 120Mhz
+Change main clcok GCLK0 source to DPLL0
+
+
+
+
+
+
+
+
+
+
+### Adding Target IO component   ..... NG?
+* ADD SOFTWARE COMPONENTS -> expand 'Middleware', expand 'Utilities', select 'STDIO Redirect' .. click 'Add component(s)' (TARGET_IO driver dependency automatically added)
+* Click _gear_ icon on TARGET_IO component
+* Under COMPONENT SETTINGS, change Instance to SERCOM2
+* Change COMPONENT SIGNALS RX: TX: to PB24 & PB25 respectively
+* Change Baud rate: to 115200
+* Click enable GCLK3 to source the "Slow" clock to Target IO, and click _gear_ icon, set  source GCLK3 to XOSC32K and set division: to 1. Click close - output frequency of GCLK3 should be 32.768 kHz
+* Click GENERATE PROJECT
+* Click OK on Project Summary dialog
+
+Try inserting a _printf()_ in the loop and check for output on terminal emulator:
+
+```
+int main(void)
+{
+	atmel_start_init();
+	int dddd = 0;
+	while (true) {
+		printf("%x\r\n", dddd++);
+		delay_ms(500);
+		gpio_toggle_pin_level(LED0);
+	}
+}
+```
+
+If serial console output as expected, and also LED toggling every half second, then advise checkin to SCM (new files created by Atmel START configurator)
 
 
