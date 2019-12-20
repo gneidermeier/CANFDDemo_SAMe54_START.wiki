@@ -41,8 +41,9 @@ The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN mo
 8) In DPLL0 Configuration box, enter 0 in Loop Divider Ratio Fractional Part.
 9) In DPLL0 Configuration box, enter 119 in Loop Divider Ratio Integer Part.
 10) In DPLL0 Configuration box, set Reference Clock Selection to "GCLK clock reference". Click Close. DPLL0 should indicate 120 Mhz sourced to GCLK2. 
-11) Click _gear_ icon in 'Generic clock generator 2', uncheck "Divide Selection", and set Generic clock generator 2 division to 3. Click close. GCLK2 should indicate 40MHz sourced to CAN (see image below).
-12) Click GENERATE PROJECT. Project Summary dialog advises that a few files would be overwritten (this is OK right now but be aware that of the possibility of overwriting files you have locally modified). Click OK.
+11) Click _gear_ icon in 'Generic clock generator 2' to open GENERIC CLOCK GENERATOR 2 CONFIGURATION. Source should be set to DPLL0.
+12) In GCLK2 Configuration, uncheck "Divide Selection", and set Generic clock generator 2 division to 3. Click close. GCLK2 should indicate 40MHz sourced to CAN (see image below).
+13) Click GENERATE PROJECT. Project Summary dialog advises that a few files would be overwritten (this is OK right now but be aware that of the possibility of overwriting files you have locally modified). Click OK.
 
 ![Clock Configurator](images/clockconfigurator.png)
 
