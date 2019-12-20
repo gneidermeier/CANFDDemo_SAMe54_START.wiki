@@ -12,6 +12,9 @@ Requirements:
 * Connect board to PC with micro-USB cable connected to "DEBUG USB" on the board.
 * Open a serial communication terminal emulator program and configure Virtual COM port to 115200-
 
+Next ... [CAN-Demo-on-SAMe54-Xplained-Pro](CAN-Demo-on-SAMe54-Xplained-Pro)
+
+
 ### Reference:
 * [SAM E54 Xplained Pro User's Guide](http://ww1.microchip.com/downloads/en/devicedoc/70005321a.pdf)
 * [SAM_E54_Xplained_Pro_Design_Documentation (schematics)](https://www.microchip.com/DevelopmentTools/ProductDetails/ATSAME54-XPRO)
