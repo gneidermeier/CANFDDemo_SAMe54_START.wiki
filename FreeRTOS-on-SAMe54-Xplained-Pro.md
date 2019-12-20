@@ -14,13 +14,14 @@ Requirements:
 * Build (F7) and Debug (F5)
 
 ### Adding Target IO component
-ADD SOFTWARE COMPONENTS -> STDIO Redirect .. click 'Add component(s)' (TARGET_IO driver dependency automatically added)
-Change Instance: SERCOM0 to SERCOM2
-Change COMPONENT SIGNALS RX: TX: to PB24 & PB25 respectively
-Change Baud rate: to 115200
-Click GENERATE PROJECT
-
-Threatens to overwrite main.c (this is why new project should be backed up or ideally under SCM)
+* ADD SOFTWARE COMPONENTS -> expand 'Middleware', expand 'Utilities', select 'STDIO Redirect' .. click 'Add component(s)' (TARGET_IO driver dependency automatically added)
+* Click _gear_ icon on TARGET_IO component
+* Under COMPONENT SETTINGS, change Instance to SERCOM2
+* Change COMPONENT SIGNALS RX: TX: to PB24 & PB25 respectively
+* Change Baud rate: to 115200
+* Click enable GCLK3 to source the "Slow" clock to Target IO, and click _gear_ icon, set  source GCLK3 to XOSC32K and set division: to 1. Click close - output frequency of GCLK3 should be 32.768 kHz
+* Click GENERATE PROJECT
+* Click OK on Project Summary dialog
 
 Try inserting a _printf()_ in the loop and check for output on terminal emulator:
 
@@ -28,7 +29,7 @@ Try inserting a _printf()_ in the loop and check for output on terminal emulator
 int main(void)
 {
 	atmel_start_init();
-	int dddd;
+	int dddd = 0;
 	while (true) {
 		printf("%x\r\n", dddd++);
 		delay_ms(500);
@@ -37,7 +38,16 @@ int main(void)
 }
 ```
 
-If serial console output as expected, and also LED toggling every half second, then advise checkin to SCM (new files created by Atmel START configurator.
+If serial console output as expected, and also LED toggling every half second, then advise checkin to SCM (new files created by Atmel START configurator)
+
+
+### Adding CAN (or add RTOS first?)
+
+* First change GCLK2 source to emit 40Mhz to CAN ??????????????????
+
+* Change COMPONENT SIGNALS RX: TX: to PB13 & PB12 respectively
+
+
 
 ### Adding FreeRTOS component
 ADD SOFTWARE COMPONENTS ... expand 'Middleware', expand 'RTOS', select 'FreeRTOS V10.0.0' and click 'Add component(s)'
