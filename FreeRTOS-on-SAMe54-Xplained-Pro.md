@@ -62,16 +62,21 @@ Execution will block at _vTaskStartScheduler()_ so the infinite while() in _main
 
 
 ### Adding support for CAN bus
+Pre-req: Clock Configurator setup with DPLL0 output 120 MHz
 Please check [CAN FD guide](CAN-Demo-on-SAMe54-Xplained-Pro) for more detail how to setup CAN-bus. 
 Here I am going to show the CAN component added by Atmel START, and then use the RTOS to drive the periodic CAN transmission from the board.
 
 ADD SOFTWARE COMPONENTS ... expand 'Drivers', select 'CAN' and click 'Add component(s)'
-Click GENERATE PROJECT (no changes made to default component configuration)
 
-Change:
-Instance: to CAN1   ????????????????????????????????????????
-CLOCKS CAN: change to "Generic clock generator 2"
+CLOCKS tab: Enable GCLK2, configure uncheck Divide Selection, set Generic clock generator 2 division (3) (output 40 MHz)
+
+CAN_0 configuration Change:
+
+CLOCKS CAN:  "Generic clock generator 2"
 Change COMPONENT SIGNALS RX: TX: to PB13 & PB12 respectively
+Instance:  CAN1
+Copied BIT TIMINGs from "CAN FD Example", presently no insight into the timing register values.
+
 
 Change Data Quality of Service" to "Sensitive latency"   ??????????????????????
 
@@ -127,22 +132,3 @@ Change main clcok GCLK0 source to DPLL0
 * Click enable GCLK3 to source the "Slow" clock to Target IO, and click _gear_ icon, set  source GCLK3 to XOSC32K and set division: to 1. Click close - output frequency of GCLK3 should be 32.768 kHz
 * Click GENERATE PROJECT
 * Click OK on Project Summary dialog
-
-Try inserting a _printf()_ in the loop and check for output on terminal emulator:
-
-```
-int main(void)
-{
-	atmel_start_init();
-	int dddd = 0;
-	while (true) {
-		printf("%x\r\n", dddd++);
-		delay_ms(500);
-		gpio_toggle_pin_level(LED0);
-	}
-}
-```
-
-If serial console output as expected, and also LED toggling every half second, then advise checkin to SCM (new files created by Atmel START configurator)
-
-
