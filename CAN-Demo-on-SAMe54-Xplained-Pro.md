@@ -2,7 +2,7 @@ This guide covers a basic demonstration of the [SAM E54 Xplained Pro](https://ww
 
 Our purpose for evaluating the SAMe54 is specifically to garner expertise with CAN-bus communication. [CAN](https://en.wikipedia.org/wiki/CAN_bus) is a "multi-master serial bus standard for connecting Electronic Control Units [ECUs]" - please refer to the cited article or other resource if not familiar with CAN-bus.
 
-In this guide, the [Atmel START](https://start.atmel.com/) web based graphical configuration tool is used to generate a starter project from the _CAN FD Demo_ example. By default the example code is setup to demonstrate communication between two eval boards. With a few changes to the code, the example will be modified to demonstrate communication between the eval board and a PC over the CAN-bus. 
+In this guide, the [Atmel START](https://start.atmel.com/) web based graphical configuration tool is used to generate the provided _CAN FD Demo_ example reference project. By default the example code is written with the purpose of demonstrating communication between two eval boards. By making a few changes to the code, the example will be modified to demonstrate communication between the eval board and a PC over the CAN-bus. 
 
 Requirements:
 * SAM E54 Xplained Pro eval board
@@ -14,46 +14,49 @@ Requirements:
 * Optional: [BUSMASTER](https://rbei-etas.github.io/busmaster/) an Open Source Software tool to Simulate, Analyze and Test data bus systems such as CAN - BUSMASTER is compatible with the PEAK PCAN-USB Adapter. 
 
 ### Setting up the SAMe54 Xplained eval board
-* Connect board to PC with micro-USB cable connected to "DEBUG USB" on the board.
+* Connect SAMe54 Xplained board to PC with micro-USB cable connected to _DEBUG USB_ connector on the board
 * Open a serial communication terminal emulator program and configure COM port to 115200-8-N-1-N
 
 ### Installing the USB-CAN adapter
 * Follow manufacturer instructions to install device driver software for the PC
-* if using the PEAK PCAN-USB Adapter, downloads can be found on the [Produkt CD](https://www.peak-system.com/produktcd/) web page
+* Downloads for PEAK PCAN-USB Adapter can be found on the [Produkt CD](https://www.peak-system.com/produktcd/) web page
 * Warning from manufacturer **_Do not use a USB extension cable to connect the PCANUSB adapter to the computer_**
-* Also note warning **_Install the driver before you connect the adapter to the computer_** 
+* Also warning **_Install the driver before you connect the adapter to the computer_** 
 
-### Generating and importing starter project into Atmel Studio
+### Generating and importing example project into Atmel Studio
 * Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and click **BROWSE EXAMPLES**
-* Filter by keyword e.g. "CAN FD", category _Communication_ and/or _Board_: e.g. "SAM E54 Xplained Pro"
-* Select _CAN FD Demo_ and click DOWNLOAD SELECTED EXAMPLE
+* Filter by keyword e.g. "CAN FD", category _Communication_ and/or _Board_ e.g. "SAM E54 Xplained Pro"
+* Select **_CAN FD Demo_** and click **DOWNLOAD SELECTED EXAMPLE**
 * In Atmel Studio, open **[File | Import | Atmel Start Project]** and select the downloaded project bundle _CAN FD Demo.atzip_
 * Build (F7) and Debug (F5) ... board seemingly does nothing - welcome to a non-working CAN-bus project!
 
-### Fix clock configuration
-The _CAN FD Demo_ is intended to drive the CAN module at 40 Mhz, from which the CAN bit timing registers are in turn configured. Unfortunately Atmel Studio seems to have issues with [clock configurator](https://community.atmel.com/forum/atmel-start-not-fit-purpose-and-no-alternative-provided) and that specifically [impact the PLL](https://www.avrfreaks.net/forum/same54-xplained-pro-dpll-xosc1-and-atmel-start) peripheral.
+### Modify clock configuration
+The _CAN FD Demo_ is intended to drive the CAN peripheral from a 40 Mhz clock source, from which the CAN bit timing registers are in turn configured. Unfortunately Atmel Studio seems to have issues with [clock configurator](https://community.atmel.com/forum/atmel-start-not-fit-purpose-and-no-alternative-provided) and that specifically [impact the PLL](https://www.avrfreaks.net/forum/same54-xplained-pro-dpll-xosc1-and-atmel-start) peripheral.
 
 Although the project settings in Atmel START will not properly configure the clocks for the CAN-bus demo, Atmel START can still be used to reconfigure the project, if the limitations of START are known and thus avoided!
 
-Once the tutorial project is imported into Atmel Studio, the START configuration tool is available in the Studio IDE.
+After importing the example project into Atmel Studio, the START configuration tool is available in the Studio IDE.
 * Open **[ Project | Re-Configure Atmel Start Project ]** 
 * Click **CLOCKS** tab to open _CLOCK CONFIGURATOR_ window
 * Click checkbox in _External Crystal Oscillator_ to enable XOSC1
 * Click checkbox in _Generic clock generator 1_ to enable GCLK1
-* Click **_gear_** icon in 'Generic clock generator 1' to open _CLOCK SETTINGS_ dialog, in _Generic clock generator 1 source_ select **External Crystal Oscillator (XOSC1)**
-* Still in _CLOCK SETTINGS_, set _Generic clock generator 1 division_ to **12**. Click Close - indicated output frequency of GCLK1 should be 1 MHz
-* Click **_gear_** icon in _DPLL0_ component, in _CLOCK SETTINGS_ set _Reference Clock Source_ to _Generic clock generator 1_ 
-* Still in _CLOCK SETTINGS_, enter **0** in _Loop Divider Ratio Fractional Part_ and enter **119** in _Loop Divider Ratio Integer Part_
-* Set DPLL0 _Reference Clock Selection_ to **GCLK clock reference**. Click Close. DPLL0 oscillator should indicate output frequency of 120 MHz 
+* Click **_gear_** icon in 'Generic clock generator 1' to open _CLOCK SETTINGS_ dialog - open the _Generic clock generator 1 source_ dropdown menu and select **External Crystal Oscillator (XOSC1)**
+* Still in _CLOCK SETTINGS_, set _Generic clock generator 1 division_ to **12**. Click **Close** - indicated output frequency of GCLK1 should be 1 MHz
+* Click **_gear_** icon in _DPLL0_ component - in _CLOCK SETTINGS_ set _Reference Clock Source_ to **Generic clock generator 1** 
+* In _CLOCK SETTINGS_, enter **0** in _Loop Divider Ratio Fractional Part_ and enter **119** in _Loop Divider Ratio Integer Part_
+* Set DPLL0 _Reference Clock Selection_ to **GCLK clock reference**. Click **Close** - DPLL0 oscillator should indicate output frequency of 120 MHz 
 * Click **_gear_** icon of _Generic clock generator 2_ component. _Generic clock generator 2 source_ should be set to **Digital Phase Locked Loop (DPLL0)**
-* In GCLK2 Configuration, uncheck _Divide Selection_, and set _Generic clock generator 2 division_ to **3**. Click close. GCLK2 should show 40 MHz clock sourced to CAN (see image below).
-* Click **GENERATE PROJECT**. _Project Summary_ dialog advises that a few files would be overwritten (this is OK right now but be aware that of the possibility of overwriting locally modified files). Click **OK**.
+* In GCLK2 Configuration, uncheck _Divide Selection_, and set _Generic clock generator 2 division_ to **3**. 
+* Click **close** - GCLK2 should show 40 MHz clock sourced to CAN (see image below).
+* Click **GENERATE PROJECT** - _Project Summary_ dialog advises that a few files would be overwritten (this is OK right now but be aware that of the possibility of overwriting locally modified files). Click **OK**.
 
 ![Clock Configurator](images/clockconfigurator.png)
 
 
 ### Connecting CAN-bus phy
-A minimal CAN-bus topology consists of a pair of signal wires (CAN-high and CAN-low), with each end of the physical bus terminated by a 120ohm resistor. The SAMe54 xPlained board features a ATA6561 CAN transceiver with connection pads at PB12/PB13. CAN-L connected by white wire, CAN-H connected by red wire and 120ohm termination resistor soldered to the JST connector pins. The PC is connected by means of the PEAK USB-CAN adapter, with CAN-L soldered to pin-2 of female d-sub, CAN-H soldered to pin-7 of female d-sub, and 120 ohm termination resistor soldered across the pins. See images below 
+A minimal CAN-bus topology consists of a pair of signal wires (_CAN-high_ and _CAN-low_), with each end of the physical bus terminated by a 120 ohm resistor. The SAMe54 xPlained board features a ATA6561 CAN transceiver with connection pads at PB12/PB13 (see labels CANL and CANH on the SAMe54 board). See image below: CAN-L is connected by white wire, CAN-H connected by red wire, and 120 ohm termination resistor soldered to the connector pins. 
+
+The PC is interfaced to the CAN-bus by the PEAK USB-CAN adapter, with CAN-L soldered to pin-2 of female d-sub, CAN-H soldered to pin-7 of female d-sub, and 120 ohm termination resistor soldered across the pins - see images below. 
 
 ![CAN-bus SAMe54](images/same54_can_term.png)
 ![CAN-bus PC USB](images/peak_can_term.png)
@@ -61,26 +64,27 @@ A minimal CAN-bus topology consists of a pair of signal wires (CAN-high and CAN-
 ### Monitoring CAN-bus on PC
 Please ensure that the CAN-USB adapter, device drivers, and CAN-bus monitoring software supported by your particular adapter hardware are installed. This tutorial assumes the use of PEAK USB-CAN adapter and PCAN-View monitoring software.
 
-* Launch PCAN-View, be sure _PCAN-USB: Device_ indicated under Available PCAN hardware. 
-* Leave default Bit rate 500k. Click OK.
+* Launch PCAN-View, be sure _PCAN-USB: Device_ indicated under _Available PCAN hardware_. 
+* Leave default _Bit rate_ 500k. Click **OK**.
 
-CAN Demo should be running on e54 board. Option Menu should be showing in serial terminal program. With serial terminal window in focus, '**a**' key sends a standard CAN message with CAN-ID 469h. 
-Each time the message with CAN-ID 469h is sent, the Cycle Time and Count should update indicating that PCAN-View successfully received the message sent from the SAMe54 board.
+CAN Demo should be running on SAMe54 board. Option Menu should be showing in terminal window. With terminal window in focus, **a** key sends a standard CAN message with CAN-ID 469h. 
+Each time the message with CAN-ID 469h is sent, PCAN-View should update the display with the received message ID, data, and update the _Cycle Time_ and _Count_.
 
 ![PCAN-View receive](images/PCAN-View_rx.png)
 
-### Installing a timer to implement a periodic message transmission 
-Refer to CLOCK CONFIGURATOR diagram above.
-1) Choose "Project | Re-Configure Atmel Start Project" .. the "Atmel START" tab opens in Atmel Studio
-2) On DASHBOARD tab click **+** icon next to "Add software component" - OR - on CLOCK CONFIGURATOR  tab, click **+** icon next to COMPONENTS 
-3) In ADD SOFTWARE COMPONENTS dialog, expand Drivers and scroll to Timers, click **+** icon, click "Add component(s)"
-4) Click back to DASHBOARD tab, click _gear_ icon in TIMER_0 component that was just added.
-5) Select TC0 in the Instance drop-down and under CLOCKS section select "Generic clock generator 0 (120 MHz) under the drop-down labeled TC: 
-6) Still on DASHBOARD tab, under BASIC CONFIGURATION section set Prescaler: drop-down to "Divide by 1024" and length of one timer tick in uS should be 1000 (default)
-7) Click GENERATE PROJECT. 
+### Installing a timer to automate message transmission 
 
-Add code to bring up the timer driver:
-* In `main()`, prior to entering infinite _while()_ loop, add the invocation of the timer0 setup code i.e.:
+Refer to CLOCK CONFIGURATOR diagram above.
+
+1) Choose "Project | Re-Configure Atmel Start Project"
+2) On DASHBOARD tab click **Add software component** - OR - on CLOCK CONFIGURATOR  tab, click **+** icon next to COMPONENTS 
+3) In ADD SOFTWARE COMPONENTS dialog, expand **Drivers**, select **Timers**, click **+** icon, click **Add component(s)**
+4) On DASHBOARD tab, click **_gear_** icon in _TIMER_0_ component that was just added
+5) Select _TC0_ in the Instance drop-down menu, and under CLOCKS section select _Generic clock generator 0_ under the _TC_ drop-down menu 
+6) Still on DASHBOARD tab, under BASIC CONFIGURATION section set _Prescaler_ drop-down menu to **Divide by 1024** and length of one timer tick in uS should be 1000 (default)
+7) Click **GENERATE PROJECT** 
+
+Add code to bring up the timer driver - in `main()`, prior to entering infinite _while()_ loop, add the invocation of `TIMER_0_example()` i.e.:
  
 ```
 	TIMER_0_example();
@@ -106,7 +110,7 @@ static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
 }
 ```
 
-The START example code configures the CAN device for FD/BR (flexible data rate and flexible bit rate) which is a relatively new feature add to CAN and not germane to this example - add the following to disable FD/BR functionality - paste the following prior to the infinite _while()_ in `main()`:
+The START example code configures the CAN device for FD/BR (flexible data rate and flexible bit rate) which is a relatively new feature in CAN specification but not germane to this example - add the following to disable FD/BR functionality - paste the following prior to the infinite _while()_ in `main()`:
 
 ```
 	/* Disable the FDOE and BRSE from register configuration */
@@ -123,9 +127,10 @@ The START example code configures the CAN device for FD/BR (flexible data rate a
 
 Try running the program now and confirm receipt of periodic CAN messages in PCANView (Cycle Time ~200mS and Count continuously incremented).
 
+NOTE: go back in CAN component config and uncheck FD/BR settings?
 
 ### Adding GPIO pin function (LED)
-SAMe54 Xplained board provides one yellow user LED which can be driven by GPIO pin PC18. This pin is mapped to pin C of the onboard 'PDEC' connector. The LED can be toggled on the timer callback and in addition to seeing the blinking LED, the signal can be measured directly by connecting a scope to pin-C of the PDEC connector. Insert the code to setup the GPIO pin function prior to the infinite _while()_ in `main()`:
+SAMe54 Xplained board provides one yellow user LED which can be driven by GPIO pin PC18. This pin is mapped to pin-C of the onboard 'PDEC' connector. The LED can be toggled on the timer callback, and in addition to seeing the blinking LED, the signal can be measured directly by connecting a scope to pin-C of the PDEC connector. Insert the code to setup the GPIO pin function prior to the infinite _while()_ in `main()`:
 
 ```
 	// GPIO on PC18
@@ -152,8 +157,7 @@ static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
 ```
 
 
-Next:
-# Testing SAMe54 CAN-bus receiver
+### Testing SAMe54 CAN-bus receiver
 In PCAN-View, open the New Transmit Message dialog box.
 Enter the CAN message ID and up to 8 bytes of data. Set the cycle time to e.g. 1000mS. See image below.
 
@@ -175,4 +179,5 @@ void CAN_0_rx_callback(struct can_async_descriptor *const descr)
 
 Verify on terminal emulator that the SAMe54 is receiving the message sent from PCAN-View. 
 
+Next: [CAN bus with FreeRTOS on SAMe54 Xplained Pro](https://github.com/gneidermeier/CANFDDemo_SAMe54_START/wiki/CAN-bus-with-FreeRTOS-on-SAMe54-Xplained-Pro)
 
