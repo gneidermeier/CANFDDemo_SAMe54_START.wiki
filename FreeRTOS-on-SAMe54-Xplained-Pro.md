@@ -1,4 +1,4 @@
-This guide will demonstrate FreeRTOS on SAMe54 Xplained Pro eval board. This tutorial may also serve as a very superficial introduction to [Atmel START](https://start.atmel.com/) web based graphical configuration tool.
+This guide demonstrates _FreeRTOS_ on the SAMe54 Xplained Pro eval board. This tutorial may also serve as a very superficial introduction to [Atmel START](https://start.atmel.com/) web based graphical configuration tool.
 
 Requirements:
 * SAM E54 Xplained Pro eval board
@@ -7,19 +7,19 @@ Requirements:
 * Terminal emulator program installed on development computer
 
 ### Generating starter project
-* Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and choose "BROWSE EXAMPLES"
-* Filter by category "I/O" and/or Board: e.g. "SAM E54 Xplained Pro"
-* Select "LED flash", Download Selected Example
-* In Atmel Studio, "File | Import | Atmel Start Project" and select _LED flasher.atzip_
+* Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and choose BROWSE EXAMPLES
+* Filter by category **I/O** and/or **Board**: e.g. "SAM E54 Xplained Pro"
+* Select _LED flasher and click **Download Selected Example**
+* In Atmel Studio, [File | Import | Atmel Start Project] and select _LED flasher.atzip_
 * Build (F7) and Debug (F5)
 
 
 
-### Adding FreeRTOS component
-ADD SOFTWARE COMPONENTS ... expand 'Middleware', expand 'RTOS', select 'FreeRTOS V10.0.0' and click 'Add component(s)'
-Click GENERATE PROJECT (no changes made to default component configuration)
+### Adding _FreeRTOS_ component
+Click **ADD SOFTWARE COMPONENTS**, expand **Middleware**, expand **RTOS**, select **FreeRTOS V10.0.0** and click **Add component(s)**
+Click **GENERATE PROJECT** (no changes need to be made to default component configuration)
 
-In 'main.c' add code setup the RTOS task
+In _main.c_ add code setup the RTOS task
 
 ```
 #define TASK_LED_STACK_SIZE (108 / sizeof(portSTACK_TYPE))
@@ -46,7 +46,7 @@ static void task_led_create(void)
 }
 ```
 
-Also in main.c, create the RTOS task and start the scheduler:
+Also in _main.c_, create an RTOS task and start the scheduler:
 
 ```
 int main(void)
@@ -57,33 +57,39 @@ int main(void)
 	vTaskStartScheduler();
 ```
 
-Execution will block at _vTaskStartScheduler()_ so the infinite while() in _main()_ is superfluous.
+Execution will block at `vTaskStartScheduler()` so the infinite _while()_ in `main()` is superfluous.
+
+
+### Reconfigure main clock for 120Mhz
+Change main clock GCLK0 source to DPLL0
 
 
 
 ### Adding support for CAN bus
 Pre-req: Clock Configurator setup with DPLL0 output 120 MHz
 Please check [CAN FD guide](CAN-Demo-on-SAMe54-Xplained-Pro) for more detail how to setup CAN-bus. 
-Here I am going to show the CAN component added by Atmel START, and then use the RTOS to drive the periodic CAN transmission from the board.
+Here I am going to show the CAN component added by Atmel START, and then use a RTOS task to drive the periodic CAN transmission from the SAMe54.
 
-ADD SOFTWARE COMPONENTS ... expand 'Drivers', select 'CAN' and click 'Add component(s)'
+ADD SOFTWARE COMPONENTS ... expand **Drivers**, select **CAN** and click **Add component(s)**
 
-CLOCKS tab: Enable GCLK2, configure uncheck Divide Selection, set Generic clock generator 2 division (3) (output 40 MHz)
+CLOCKS tab: Enable GCLK2, configure uncheck **Divide Selection**, set Generic clock generator 2 division (3) (output 40 MHz)
 
 CAN_0 configuration Change:
 
-CLOCKS CAN:  "Generic clock generator 2"
+CLOCKS CAN:  _Generic clock generator 2_
 Change COMPONENT SIGNALS RX: TX: to PB13 & PB12 respectively
 Instance:  CAN1
+NORMAL BIT TIMING: 1 59 20 15
+
+RX FIFO CONFIGURATION change to _overwrite mode_
+
+
 Copied BIT TIMINGs from "CAN FD Example", presently no insight into the timing register values.
-
-
-Change Data Quality of Service" to "Sensitive latency"   ??????????????????????
 
 Enable GCLK1, source from XOSC1, divide by 12 (1Mhz out)
 Enable DPLL1, source from GCLK1, set LDRFP 0 and LDRIP 119, Reference Clock Selection 'GCLK clock reference'
 Enable GCLK2, source from DPLL0, uncheck "Divide Selection:" and enter '3' in Generic Clcok Generator Enable:  (output to CAN should be at 40Mhz)
-Click GENERATE PROJECT 
+Click **GENERATE PROJECT** 
 
 
 atmel_start_pins.h:
@@ -93,42 +99,21 @@ atmel_start_pins.h:
 
 driver_init.c:
 ```
-// found in CANFD demo ... hmmm 
-
-	// GPIO on PC13
-
-	gpio_set_pin_level(CAN_STDBY,
-	                   // <y> Initial level
-	                   // <id> pad_initial_level
-	                   // <false"> Low
-	                   // <true"> High
-	                   false);
+	gpio_set_pin_level(CAN_STDBY, false);
 
 	// Set pin direction to output
 	gpio_set_pin_direction(CAN_STDBY, GPIO_DIRECTION_OUT);
-
 	gpio_set_pin_function(CAN_STDBY, GPIO_PIN_FUNCTION_OFF);
 ```
 
 
-### Reconfigure main clock for 120Mhz
-Change main clcok GCLK0 source to DPLL0
 
-
-
-
-
-
-
-
-
-
-### Adding Target IO component   ..... NG?
-* ADD SOFTWARE COMPONENTS -> expand 'Middleware', expand 'Utilities', select 'STDIO Redirect' .. click 'Add component(s)' (TARGET_IO driver dependency automatically added)
-* Click _gear_ icon on TARGET_IO component
-* Under COMPONENT SETTINGS, change Instance to SERCOM2
+### Adding Target IO component   
+* Click **ADD SOFTWARE COMPONENTS**, expand **Middleware**, expand **Utilities**, select **STDIO Redirect** .. click **Add component(s)** (_TARGET_IO driver_ dependency automatically added)
+* Click **_gear_** icon on _TARGET_IO_ component
+* Under _COMPONENT SETTINGS_, change _Instance_ to `SERCOM2`
 * Change COMPONENT SIGNALS RX: TX: to PB24 & PB25 respectively
 * Change Baud rate: to 115200
-* Click enable GCLK3 to source the "Slow" clock to Target IO, and click _gear_ icon, set  source GCLK3 to XOSC32K and set division: to 1. Click close - output frequency of GCLK3 should be 32.768 kHz
-* Click GENERATE PROJECT
+* Click enable GCLK3 to source the _Slow_ clock to _Target IO_, and click **_gear_** icon, set  source GCLK3 to XOSC32K and set division: to 1. Click close - output frequency of GCLK3 should be 32.768 kHz
+* Click _GENERATE PROJECT_
 * Click OK on Project Summary dialog
