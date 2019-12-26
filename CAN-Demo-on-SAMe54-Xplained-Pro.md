@@ -1,54 +1,58 @@
-This guide has been created to help setup a demo of the [SAM E54 Xplained Pro](https://www.microchip.com/developmenttools/ProductDetails/ATSAME54-XPRO) eval board interfaced to CAN-bus. This tutorial may also serve as a very superficial introduction to [Atmel START](https://start.atmel.com/) web based graphical configuration tool.
+This guide covers a basic demonstration of the [SAM E54 Xplained Pro](https://www.microchip.com/developmenttools/ProductDetails/ATSAME54-XPRO) eval board. 
 
-[CAN](https://en.wikipedia.org/wiki/CAN_bus) is a "multi-master serial bus standard for connecting Electronic Control Units [ECUs]" - please refer to the linked Wikipedia article or other resource if not familiar with CAN-bus.
+Our purpose for evaluating the SAMe54 is specifically to garner expertise with CAN-bus communication. [CAN](https://en.wikipedia.org/wiki/CAN_bus) is a "multi-master serial bus standard for connecting Electronic Control Units [ECUs]" - please refer to the cited article or other resource if not familiar with CAN-bus.
+
+In this guide, the [Atmel START](https://start.atmel.com/) web based graphical configuration tool is used to generate a starter project from the _CAN FD Demo_ example. By default the example code is setup to demonstrate communication between two eval boards. With a few changes to the code, the example will be modified to demonstrate communication between the eval board and a PC over the CAN-bus. 
 
 Requirements:
 * SAM E54 Xplained Pro eval board
 * Micro USB cable (not supplied with the board)
 * Computer with [Atmel Studio](https://www.microchip.com/mplab/avr-support/atmel-studio-7) installed
 * Terminal emulator program
-* USB-CAN interface: we are using the [PEAK-System Technik PCAN-USB Adapter](https://phytools.com/products/pcan-usb-adapter-isolated)
+* USB-CAN interface: using the [PEAK-System Technik PCAN-USB Adapter](https://phytools.com/products/pcan-usb-adapter-isolated)
 * CAN-bus monitoring software: if using the PEAK PCAN-USB Adapter, please download [PcanView.exe](https://www.peak-system.com/produktcd/Tools/PCAN-View/PcanView.exe) (Windows standalone executable, no install required)
 * Optional: [BUSMASTER](https://rbei-etas.github.io/busmaster/) an Open Source Software tool to Simulate, Analyze and Test data bus systems such as CAN - BUSMASTER is compatible with the PEAK PCAN-USB Adapter. 
 
 ### Setting up the SAMe54 Xplained eval board
 * Connect board to PC with micro-USB cable connected to "DEBUG USB" on the board.
-* Open a serial communication terminal emulator program and configure Virtual COM port to 115200-
+* Open a serial communication terminal emulator program and configure COM port to 115200-8-N-1-N
 
 ### Installing the USB-CAN adapter
-* Follow manufacturer instructions to install device driver software
-* PEAK downloads can be obtained from the [Produkt CD](https://www.peak-system.com/produktcd/) web page
-* Warning from manufacturer _**Do not use a USB extension cable to connect the PCANUSB adapter to the computer**_
+* Follow manufacturer instructions to install device driver software for the PC
+* if using the PEAK PCAN-USB Adapter, downloads can be found on the [Produkt CD](https://www.peak-system.com/produktcd/) web page
+* Warning from manufacturer **_Do not use a USB extension cable to connect the PCANUSB adapter to the computer_**
 * Also note warning **_Install the driver before you connect the adapter to the computer_** 
 
-### Generating starter project
-* Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and choose "BROWSE EXAMPLES"
-* Filter by keyword e.g. "CAN FD", category "Communication" and/or Board: e.g. "SAM E54 Xplained Pro"
-* Select "CAN FD Demo", Download Selected Example
-* In Atmel Studio, "File | Import | Atmel Start Project" and select _CAN FD Demo.atzip_
+### Generating and importing starter project into Atmel Studio
+* Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and click **BROWSE EXAMPLES**
+* Filter by keyword e.g. "CAN FD", category _Communication_ and/or _Board_: e.g. "SAM E54 Xplained Pro"
+* Select _CAN FD Demo_ and click DOWNLOAD SELECTED EXAMPLE
+* In Atmel Studio, open **[File | Import | Atmel Start Project]** and select the downloaded project bundle _CAN FD Demo.atzip_
 * Build (F7) and Debug (F5) ... board seemingly does nothing - welcome to a non-working CAN-bus project!
 
-### Fix DPLL clock config
-The CAN Demo intends to set the CPU frequency at 120Mhz, and to drive the CAN module from GCLK2 at 40Mhz. DPLL0 to be driven from XOSC32K which theoretically result in DPLL0 output at ~120Mhz. However, START does not properly handle the setting of 'Loop Divider Ratio' (integer part == 3661, i.e. (32.768k * (3661 + 1) -> 120Mhz) and the configuration fails.
+### Fix clock configuration
+The _CAN FD Demo_ is intended to drive the CAN module at 40 Mhz, from which the CAN bit timing registers are in turn configured. Unfortunately Atmel Studio seems to have issues with [clock configurator](https://community.atmel.com/forum/atmel-start-not-fit-purpose-and-no-alternative-provided) and that specifically [impact the PLL](https://www.avrfreaks.net/forum/same54-xplained-pro-dpll-xosc1-and-atmel-start) peripheral.
 
-1) Choose "Project | Re-Configure Atmel Start Project" .. the "Atmel START" tab opens in Atmel Studio.
-2) On the left side of the tab, choose CLOCKS from the three tabs to open the CLOCK CONFIGURATOR interface.
-3) Click the checkbox in 'External Crystal Oscillator' to enable XOSC1.
-4) Click the checkbox in 'Generic clock generator 1' to enable GCLK1.
-5) Click _gear_ icon in 'Generic clock generator 1' to open CLOCK SETTINGS dialog and select XOSC1 as Generic clock generator 1 source.
-6) In CLOCK SETTINGS dialog, enter 12 in Generic clock generator 1 division. Click Close (1 MHz should be indicated).
-7) Click _gear_ icon in DPLL0 Configuration box, choose "Generic Clock Generator 1" as Reference Clock Source
-8) In DPLL0 Configuration box, enter 0 in Loop Divider Ratio Fractional Part.
-9) In DPLL0 Configuration box, enter 119 in Loop Divider Ratio Integer Part.
-10) In DPLL0 Configuration box, set Reference Clock Selection to "GCLK clock reference". Click Close. DPLL0 should indicate 120 Mhz sourced to GCLK2. 
-11) Click _gear_ icon in 'Generic clock generator 2' to open GENERIC CLOCK GENERATOR 2 CONFIGURATION. Source should be set to DPLL0.
-12) In GCLK2 Configuration, uncheck "Divide Selection", and set Generic clock generator 2 division to 3. Click close. GCLK2 should indicate 40MHz sourced to CAN (see image below).
-13) Click GENERATE PROJECT. Project Summary dialog advises that a few files would be overwritten (this is OK right now but be aware that of the possibility of overwriting files you have locally modified). Click OK.
+Although the project settings in Atmel START will not properly configure the clocks for the CAN-bus demo, Atmel START can still be used to reconfigure the project, if the limitations of START are known and thus avoided!
+
+Once the tutorial project is imported into Atmel Studio, the START configuration tool is available in the Studio IDE.
+* Open **[ Project | Re-Configure Atmel Start Project ]** 
+* Click **CLOCKS** tab to open _CLOCK CONFIGURATOR_ window
+* Click checkbox in _External Crystal Oscillator_ to enable XOSC1
+* Click checkbox in _Generic clock generator 1_ to enable GCLK1
+* Click **_gear_** icon in 'Generic clock generator 1' to open _CLOCK SETTINGS_ dialog, in _Generic clock generator 1 source_ select **External Crystal Oscillator (XOSC1)**
+* Still in _CLOCK SETTINGS_, set _Generic clock generator 1 division_ to **12**. Click Close - indicated output frequency of GCLK1 should be 1 MHz
+* Click **_gear_** icon in _DPLL0_ component, in _CLOCK SETTINGS_ set _Reference Clock Source_ to _Generic clock generator 1_ 
+* Still in _CLOCK SETTINGS_, enter **0** in _Loop Divider Ratio Fractional Part_ and enter **119** in _Loop Divider Ratio Integer Part_
+* Set DPLL0 _Reference Clock Selection_ to **GCLK clock reference**. Click Close. DPLL0 oscillator should indicate output frequency of 120 MHz 
+* Click **_gear_** icon of _Generic clock generator 2_ component. _Generic clock generator 2 source_ should be set to **Digital Phase Locked Loop (DPLL0)**
+* In GCLK2 Configuration, uncheck _Divide Selection_, and set _Generic clock generator 2 division_ to **3**. Click close. GCLK2 should show 40 MHz clock sourced to CAN (see image below).
+* Click **GENERATE PROJECT**. _Project Summary_ dialog advises that a few files would be overwritten (this is OK right now but be aware that of the possibility of overwriting locally modified files). Click **OK**.
 
 ![Clock Configurator](images/clockconfigurator.png)
 
 
-### Connecting the CAN-bus
+### Connecting CAN-bus phy
 A minimal CAN-bus topology consists of a pair of signal wires (CAN-high and CAN-low), with each end of the physical bus terminated by a 120ohm resistor. The SAMe54 xPlained board features a ATA6561 CAN transceiver with connection pads at PB12/PB13. CAN-L connected by white wire, CAN-H connected by red wire and 120ohm termination resistor soldered to the JST connector pins. The PC is connected by means of the PEAK USB-CAN adapter, with CAN-L soldered to pin-2 of female d-sub, CAN-H soldered to pin-7 of female d-sub, and 120 ohm termination resistor soldered across the pins. See images below 
 
 ![CAN-bus SAMe54](images/same54_can_term.png)
