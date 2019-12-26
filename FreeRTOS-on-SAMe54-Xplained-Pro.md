@@ -1,4 +1,4 @@
-This guide demonstrates _FreeRTOS_ on the SAMe54 Xplained Pro eval board. This tutorial may also serve as a very superficial introduction to [Atmel START](https://start.atmel.com/) web based graphical configuration tool.
+This guide covers a basic demonstration of the SAMe54 Xplained Pro eval board. This tutorial may also serve as a very superficial introduction to [Atmel START](https://start.atmel.com/) web based graphical configuration tool.
 
 Requirements:
 * SAM E54 Xplained Pro eval board
@@ -7,19 +7,21 @@ Requirements:
 * Terminal emulator program installed on development computer
 
 ### Generating starter project
-* Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and choose BROWSE EXAMPLES
-* Filter by category **I/O** and/or **Board**: e.g. "SAM E54 Xplained Pro"
-* Select _LED flasher and click **Download Selected Example**
-* In Atmel Studio, [File | Import | Atmel Start Project] and select _LED flasher.atzip_
+* Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and click **BROWSE EXAMPLES**
+* Filter by _Category:_ (e.g. **I/O**) and/or _Board:_ (e.g. **SAM E54 Xplained Pro**)
+* Select _LED flasher_ and click **Download Selected Example**
+* In Atmel Studio, [File | Import | Atmel Start Project] and select the downloaded project bundle _LED flasher.atzip_
 * Build (F7) and Debug (F5)
 
 
-
 ### Adding _FreeRTOS_ component
-Click **ADD SOFTWARE COMPONENTS**, expand **Middleware**, expand **RTOS**, select **FreeRTOS V10.0.0** and click **Add component(s)**
-Click **GENERATE PROJECT** (no changes need to be made to default component configuration)
+After importing the tutorial project into Atmel Studio, the _Atmel START_ configuration tool is available in the Studio IDE. 
+* Open **[ Project | Update Atmel Start Project from Start file ]**.
+* On the _DASHBOARD_ tab, click **ADD SOFTWARE COMPONENTS**
+* In **ADD SOFTWARE COMPONENTS** dialog, expand **Middleware**, expand **RTOS**, select **FreeRTOS V10.0.0** and click **Add component(s)**
+* Back on the _DASHBOARD_ tab, click **GENERATE PROJECT**
 
-In _main.c_ add code setup the RTOS task
+In _main.c_ add code to implement a _FreeRTOS_ RTOS task:
 
 ```
 #define TASK_LED_STACK_SIZE (108 / sizeof(portSTACK_TYPE))
@@ -46,7 +48,7 @@ static void task_led_create(void)
 }
 ```
 
-Also in _main.c_, create an RTOS task and start the scheduler:
+Also in _main.c_, add code in <main()> to create the RTOS task and start the _FreeRTOS_ scheduler:
 
 ```
 int main(void)
@@ -57,13 +59,27 @@ int main(void)
 	vTaskStartScheduler();
 ```
 
-Execution will block at `vTaskStartScheduler()` so the infinite _while()_ in `main()` is superfluous.
+In `main()`, execution will block at `vTaskStartScheduler()` - the code following that call is  superfluous and has been removed from the example.
 
 
-### Reconfigure main clock for 120Mhz
-Change main clock GCLK0 source to DPLL0
+### Reconfigure clocks
+DPLL0 component is essential for configuring higher clock rate to the CPU, as well as various peripherals such as CAN bus which might require custom clock timing from a stable source.
+* In Atmel Studio open the _Atmel START_ configuration tool from **[ Project | Update Atmel Start Project from Start file ]**.
+* Select the _CLOCKS_ tab, click the checkbox in _Generic clock generator 1_ (_GCLK1_).
+* Click the **_gear_** icon on GCLK1 component - in the _CLOCK SETTINGS_ dialog set _Generic clock generator 1 source_ to _XOSC1_
+* In the _CLOCK SETTINGS_ dialog, the _Generic clock generator 1 division_ should be changed to 12.
+* Click *Close* on the _CLOCK SETTINGS_ dialog (GCLK1 component label should indicate output frequency of 1 MHz)
+* On the _CLOCKS_ tab, click the checkbox in _Digital Phase Locked Loop_ (_DPLL0_).
+* Click the **_gear_** icon on DPLL0 component - in the _CLOCK SETTINGS_ dialog set _Reference Clock Source_ to _Generic clock generator 1_
+* In the _CLOCK SETTINGS_ dialog, set _Loop Divider Ratio Fractional Part_ to 0
+* Set _Loop Divider Ratio Integer Part_ to 119
+* Set _Reference Clock Selection_ to _GCLK clock reference_
+* Click *Close* on the _CLOCK SETTINGS_ dialog (DPLL0 component label should indicate output frequency of 120 MHz)
 
-
+Change the CPU frequency to 120 MHz:
+* Click the **_gear_** icon on _Generic clock generator 0_ component - in the _CLOCK SETTINGS_ dialog, set _Generic clock generator 0 source_ to _Digital Phase Locked Loop (DPLL0)_
+* Click *Close* on the _CLOCK SETTINGS_ dialog (GCLK0 component label should indicate output frequency of 120 MHz)
+* Click *GENERATE PROJECT*, click *OK* on Project Summary to accept the changes.
 
 ### Adding support for CAN bus
 Pre-req: Clock Configurator setup with DPLL0 output 120 MHz
