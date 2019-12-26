@@ -94,7 +94,7 @@ static void task_led(void *p)
 ```
 
 
-### Adding support for CAN bus
+### Adding CAN component
 A CAN-bus peripheral driver component is available to be added by Atmel START. An RTOS task can be used to demonstrate transmission of a series of CAN messages from the SAMe54.
 
 The CAN component configuration to be used will require a 40 MHz clock source. In the previous section, DPLL0 component was added and configured to provide such a clock reference, but it must be further divided down to provide 40 MHz to the CAN component. 
@@ -119,14 +119,14 @@ Add CAN component
 
 NOTE: BIT TIMINGs were copied from "CAN FD Example" and does not justify the actual timing register values being used.
 
-With some additional code it should be possible to transmit CAN message from SAMe54 board.
+A little more Copy-and-paste programming should have the CAN-bus completely working on the SAMe54 and should be possible to transmit CAN message from SAMe54 board.
 
-atmel_start_pins.h:
+Add the following GPIO pin definition to _atmel_start_pins.h_:
 ```
 #define CAN_STDBY GPIO(GPIO_PORTC, 13)
 ```
 
-driver_init.c:
+Add the pin configuration to _driver_init.c_:
 ```
 	gpio_set_pin_level(CAN_STDBY, false);
 
@@ -137,7 +137,7 @@ driver_init.c:
 
 Please see the accompanying [CAN FD guide](CAN-Demo-on-SAMe54-Xplained-Pro) for more detail how to setup CAN-bus and monitoring tool. 
 
-### Monitoring the CAN-bus on SAMe54
+### Monitoring CAN-bus on SAMe54
 This part of the guide will setup the demo project on SAMe54 board to receive message from the CAN-bus. 
 
 From Atmel START window, adding the Target IO component:
@@ -153,7 +153,7 @@ From Atmel START window, adding the Target IO component:
 * Click close - output frequency of GCLK3 should be 32.768 kHz, thus sourcing the _Slow_ clock to _TARGET_IO_ component
 * Click **GENERATE PROJECT** (WARNING files modified will be overwritten), then **OK** on _Project Summary_ dialog
 
-Finally, the `CAN_0_rx_callback()` can be modified to show received CAN message on the terminal window:
+Finally, the `CAN_0_rx_callback()` can be modified to show received CAN messages in the terminal window:
 
 ```
 void CAN_0_rx_callback(struct can_async_descriptor *const descr)
@@ -177,6 +177,7 @@ void CAN_0_rx_callback(struct can_async_descriptor *const descr)
 }
 ```
 
-Generating test messages on _PCANView_
+### Generating test messages from _PCANView_
 
+Please see the accompanying [CAN FD guide](CAN-Demo-on-SAMe54-Xplained-Pro) for more detail how to setup CAN-bus and monitoring tool to generate test messages onto CAN-bus from PCANView monitoring tool. 
 
