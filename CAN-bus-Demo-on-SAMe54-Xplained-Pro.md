@@ -73,7 +73,7 @@ Each time the message with CAN-ID 469h is sent, PCAN-View should update the disp
 
 ### Installing a timer to automate message transmission 
 
-Refer to CLOCK CONFIGURATOR diagram above.
+The _CAN FD Demo_ example provides a simple user interface to interactively generate CAN messages from the SAMe54 eval board. We can easily add an instance of the SAMe54 timer peripheral and extend the example to automate the periodic message transmission.
 
 * Choose "Project | Re-Configure Atmel Start Project"
 * On DASHBOARD tab click **Add software component** - OR - on CLOCK CONFIGURATOR  tab, click **+** icon next to COMPONENTS 
