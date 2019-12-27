@@ -2,7 +2,7 @@ This guide covers a basic demonstration of the [SAM E54 Xplained Pro](https://ww
 
 Our purpose for evaluating the SAMe54 is specifically to garner expertise with CAN-bus communication. [CAN](https://en.wikipedia.org/wiki/CAN_bus) is a "multi-master serial bus standard for connecting Electronic Control Units [ECUs]" - please refer to the cited article or other resource if not familiar with CAN-bus.
 
-In this guide, the [Atmel START](https://start.atmel.com/) web based graphical configuration tool is used to generate the provided _CAN FD Demo_ example reference project. By default the example code is written with the purpose of demonstrating communication between two eval boards. By making a few changes to the code, the example will be modified to demonstrate communication between the eval board and a PC over the CAN-bus. 
+In this guide, the [Atmel START](https://start.atmel.com/) web based graphical configuration tool is used to generate the provided _CAN FD Demo_ example reference project. The example will be modified to demonstrate communication between the eval board and a PC over the CAN-bus. 
 
 Requirements:
 * SAM E54 Xplained Pro eval board
@@ -27,11 +27,11 @@ Requirements:
 * Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and click **BROWSE EXAMPLES**
 * Filter by keyword e.g. "CAN FD", category _Communication_ and/or _Board_ e.g. "SAM E54 Xplained Pro"
 * Select **_CAN FD Demo_** and click **DOWNLOAD SELECTED EXAMPLE**
-* In Atmel Studio, open **[File | Import | Atmel Start Project]** and select the downloaded project bundle _CAN FD Demo.atzip_
+* In Atmel Studio, open **[File | Import | Atmel Start Project]** and select the downloaded project bundle **CAN FD Demo.atzip**
 * Build (F7) and Debug (F5) ... board seemingly does nothing - welcome to a non-working CAN-bus project!
 
 ### Modify clock configuration
-The _CAN FD Demo_ is intended to drive the CAN peripheral from a 40 Mhz clock source, from which the CAN bit timing registers are in turn configured. Unfortunately Atmel Studio seems to have issues with [clock configurator](https://community.atmel.com/forum/atmel-start-not-fit-purpose-and-no-alternative-provided) and that specifically [impact the PLL](https://www.avrfreaks.net/forum/same54-xplained-pro-dpll-xosc1-and-atmel-start) peripheral.
+The _CAN FD Demo_ is intended to drive the CAN peripheral from a 40 Mhz clock source - the clock frequency into the CAN module is the basis for determining the exact timing values with which to set up the CAN bit timing registers. Unfortunately Atmel Studio seems to have issues with [clock configurator](https://community.atmel.com/forum/atmel-start-not-fit-purpose-and-no-alternative-provided) and that specifically [impact the PLL](https://www.avrfreaks.net/forum/same54-xplained-pro-dpll-xosc1-and-atmel-start) peripheral.
 
 Although the project settings in Atmel START will not properly configure the clocks for the CAN-bus demo, Atmel START can still be used to reconfigure the project, if the limitations of START are known and thus avoided!
 
@@ -52,7 +52,6 @@ After importing the example project into Atmel Studio, the START configuration t
 
 ![Clock Configurator](images/clockconfigurator.png)
 
-
 ### Connecting CAN-bus phy
 A minimal CAN-bus topology consists of a pair of signal wires (_CAN-high_ and _CAN-low_), with each end of the physical bus terminated by a 120 ohm resistor. The SAMe54 xPlained board features a ATA6561 CAN transceiver with connection pads at PB12/PB13 (see labels CANL and CANH on the SAMe54 board). See image below: CAN-L is connected by white wire, CAN-H connected by red wire, and 120 ohm termination resistor soldered to the connector pins. 
 
@@ -67,7 +66,7 @@ Please ensure that the CAN-USB adapter, device drivers, and CAN-bus monitoring s
 * Launch PCAN-View, be sure _PCAN-USB: Device_ indicated under _Available PCAN hardware_. 
 * Leave default _Bit rate_ 500k. Click **OK**.
 
-CAN Demo should be running on SAMe54 board. Option Menu should be showing in terminal window. With terminal window in focus, **a** key sends a standard CAN message with CAN-ID 469h. 
+CAN Demo should be running on SAMe54 board. Option Menu should be showing in terminal window. With terminal window in focus, striking the **_a_** key sends a standard CAN message with CAN-ID 469h. 
 Each time the message with CAN-ID 469h is sent, PCAN-View should update the display with the received message ID, data, and update the _Cycle Time_ and _Count_.
 
 ![PCAN-View receive](images/PCAN-View_rx.png)
@@ -76,13 +75,14 @@ Each time the message with CAN-ID 469h is sent, PCAN-View should update the disp
 
 Refer to CLOCK CONFIGURATOR diagram above.
 
-1) Choose "Project | Re-Configure Atmel Start Project"
-2) On DASHBOARD tab click **Add software component** - OR - on CLOCK CONFIGURATOR  tab, click **+** icon next to COMPONENTS 
-3) In ADD SOFTWARE COMPONENTS dialog, expand **Drivers**, select **Timers**, click **+** icon, click **Add component(s)**
-4) On DASHBOARD tab, click **_gear_** icon in _TIMER_0_ component that was just added
-5) Select _TC0_ in the Instance drop-down menu, and under CLOCKS section select _Generic clock generator 0_ under the _TC_ drop-down menu 
-6) Still on DASHBOARD tab, under BASIC CONFIGURATION section set _Prescaler_ drop-down menu to **Divide by 1024** and length of one timer tick in uS should be 1000 (default)
-7) Click **GENERATE PROJECT** 
+* Choose "Project | Re-Configure Atmel Start Project"
+* On DASHBOARD tab click **Add software component** - OR - on CLOCK CONFIGURATOR  tab, click **+** icon next to COMPONENTS 
+* In ADD SOFTWARE COMPONENTS dialog, expand **Drivers**, select **Timer**, click **Add component(s)**
+* On DASHBOARD tab, click **_gear_** icon in _TIMER_0_ component that was just added
+* Under COMPONENT SETTINGS open the **Instance** drop-down menu and Select **TC0** 
+* Under CLOCKS open the **TC** drop-down menu and select **Generic clock generator 0** 
+* Still on DASHBOARD tab, under BASIC CONFIGURATION section set _Prescaler_ drop-down menu to **Divide by 1024** and timer tick in uS should be 1000 (default)
+* Click **GENERATE PROJECT** 
 
 Add code to bring up the timer driver - in `main()`, prior to entering infinite _while()_ loop, add the invocation of `TIMER_0_example()` i.e.:
  
@@ -125,7 +125,7 @@ The START example code configures the CAN device for FD/BR (flexible data rate a
 	TIMER_0_example();
 ```
 
-Try running the program now and confirm receipt of periodic CAN messages in PCANView (Cycle Time ~200mS and Count continuously incremented).
+Try running the program now and confirm receipt of periodic CAN messages in PCANView (Cycle Time and Count continuously refreshed).
 
 NOTE: go back in CAN component config and uncheck FD/BR settings?
 
