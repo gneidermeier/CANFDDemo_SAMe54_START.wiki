@@ -63,9 +63,11 @@ In `main()`, execution will block at `vTaskStartScheduler()` - the code followin
 
 
 ### Reconfigure clocks
+
 _Digital Phase Locked Loop_ (**DPLL**) component is essential for generating higher clock rate to the CPU, as well as various peripherals such as CAN bus which might require custom clock timing from a stable source.
-* In Atmel Studio open the _Atmel START_ configuration tool from **[ Project | Update Atmel Start Project from Start file ]**.
-* Select the _CLOCKS_ tab, click the checkbox in _Generic clock generator 1_ (_GCLK1_).
+
+* In Atmel Studio open the _Atmel START_ configuration tool from **[ Project | Update Atmel Start Project from Start file ]** and select the **CLOCKS** tab
+* Click the checkbox in _Generic clock generator 1_ (_GCLK1_).
 * Click the **_gear_** icon on GCLK1 component - in the _CLOCK SETTINGS_ dialog set _Generic clock generator 1 source_ to _XOSC1_
 * In the _CLOCK SETTINGS_ dialog, the _Generic clock generator 1 division_ should be changed to 12.
 * Click *Close* on the _CLOCK SETTINGS_ dialog (GCLK1 component label should indicate output frequency of 1 MHz)
