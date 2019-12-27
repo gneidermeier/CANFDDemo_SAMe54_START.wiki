@@ -110,7 +110,7 @@ static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
 }
 ```
 
-The START example code configures the CAN device for FD/BR (flexible data rate and flexible bit rate) which is a relatively new feature in CAN specification but not germane to this example - add the following to disable FD/BR functionality - paste the following prior to the infinite _while()_ in `main()`:
+The START example code configures the CAN device for FD/BR (flexible data rate and flexible bit rate) which is a relatively new feature in CAN specification but not germane to this example (not certain what CAN bus tools are supporting FD/BR at this point). To disable FD/BR, paste the following code prior to the infinite _while()_ in `main()`:
 
 ```
 	/* Disable the FDOE and BRSE from register configuration */
@@ -127,7 +127,8 @@ The START example code configures the CAN device for FD/BR (flexible data rate a
 
 Try running the program now and confirm receipt of periodic CAN messages in PCANView (Cycle Time and Count continuously refreshed).
 
-NOTE: go back in CAN component config and uncheck FD/BR settings?
+The CAN peripheral module actually has settings to enable/disable variable data rate and bit-rate features. Open the Atmel START DASHBOARD again, select _CAN_0_, and under BASIC CONFIGURATION, uncheck **FD Operation Enable** and **Bit Rate Switch Enable** and GENERATE PROJECT. 
+
 
 ### Adding GPIO pin function (LED)
 SAMe54 Xplained board provides one yellow user LED which can be driven by GPIO pin PC18. This pin is mapped to pin-C of the onboard 'PDEC' connector. The LED can be toggled on the timer callback, and in addition to seeing the blinking LED, the signal can be measured directly by connecting a scope to pin-C of the PDEC connector. Insert the code to setup the GPIO pin function prior to the infinite _while()_ in `main()`:
@@ -135,23 +136,21 @@ SAMe54 Xplained board provides one yellow user LED which can be driven by GPIO p
 ```
 	// GPIO on PC18
 	#define LED0 GPIO(GPIO_PORTC, 18)
+
 	gpio_set_pin_level(LED0, true);
 
 	// Set pin direction to output
 	gpio_set_pin_direction(LED0, GPIO_DIRECTION_OUT);
 	gpio_set_pin_function(LED0, GPIO_PIN_FUNCTION_OFF);
 
-	/* Disable the FDOE and BRSE from register configuration */
+	TIMER_0_example();
 ```
-
-Note: did not add the GPIO setup code for PC18 (LED) in `system_init()` - _driver_init.c_ would be overwritten if START is reconfigured)
  
-Now add the line to toggle the pin in `TIMER_0_task1_cb()`:
+Now add the line to toggle the pin in the timer task callback:
 
 ```
 static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
 {
-//	printf("TIMER_0_task1_cb  %d\r\n", n++);
 	gpio_toggle_pin_level(GPIO(GPIO_PORTC, 18));
 }
 ```
