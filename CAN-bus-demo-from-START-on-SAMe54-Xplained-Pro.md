@@ -15,7 +15,66 @@ Requirements (see setup instructions on previous page):
 * Build (F7) and Debug (F5)
 
 
-### Reconfigure clocks
+### Add timer (printf didn't work in "while(0)" /?????? )
+### Installing a timer to execute periodic task 
+
+We can easily add an instance of the SAMe54 timer peripheral and extend the example to automate the periodic message transmission.
+
+* Choose "Project | Re-Configure Atmel Start Project"
+* On DASHBOARD tab click **Add software component** - OR - on CLOCK CONFIGURATOR  tab, click **+** icon next to COMPONENTS 
+* In ADD SOFTWARE COMPONENTS dialog, expand **Drivers**, select **Timer**, click **Add component(s)**
+* On DASHBOARD tab, click **_gear_** icon in _TIMER_0_ component that was just added
+* Under COMPONENT SETTINGS open the **Instance** drop-down menu and Select **TC0** 
+* Under CLOCKS open the **TC** drop-down menu and select **Generic clock generator 0** 
+* Still on DASHBOARD tab, under BASIC CONFIGURATION section set _Prescaler_ drop-down menu to **Divide by 1024** and timer tick in uS should be 1000 (default)
+* Click **GENERATE PROJECT** 
+
+Add code to bring up the timer driver - in `main()`, prior to entering infinite _while()_ loop, add the invocation of `TIMER_0_example()` i.e.:
+ 
+```
+	TIMER_0_example();
+
+	while (1) {
+```
+
+`TIMER_0_example()` is found to be implemented in the generated file _driver_examples.c_ - the timer task callback functions can also be found there. Add a _printf_ to see the triggering of the timer callback on the terminal emulator: 
+
+```
+static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
+{
+	printf(" hello TIMER_0_task1_cb\r\n");
+}
+```
+
+Periodic transmission of CAN message on timer0 (task2) callback can be demonstrated by calling `CAN_0_example()` (also implemented in the generated file _driver_examples.c_)
+
+```
+static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
+{
+	CAN_0_example();
+}
+```
+
+### Add serial port output
+
+The LED Flasher example should be working on the SAMe54w with no additional modification, that is, flashing the onboard LED every second. This is done in the background task (while()) and as such is adequate for example - timing established by delay_ms() which is not especially robust. Also would like the means to monitor the application by sending printf() to a terminal. 
+
+From Atmel START window, adding the Target IO component:
+
+* In _Atmel START_, switch to _DASHBOARD_ tab, click **Add software component**
+* Expand **Middleware**, expand **Utilities**, select **STDIO Redirect**, click **Add component(s)** (_TARGET_IO_ driver dependency automatically added)
+* Click **_gear_** icon on _TARGET_IO_ component
+* Change _COMPONENT SIGNALS_ set _RX_ and _TX_ to **PB24** and **PB25** respectively
+* Under _COMPONENT SETTINGS_, set _Instance_ to **SERCOM2**
+* Change _Baud rate_ to **115200**
+* Click on **CLOCKS** tab, then click enable on _Generic clock generator 3_ (GCLK3)
+* On _CLOCKS_ tab, click enable on _32KHz External Crystal_ (XOSC32K)
+* On _GCLK3_, and click **_gear_** icon, set source of _GCLK3_ to **XOSC32K** and set _generic clock generator 3 division_ to **1**
+* Click close - output frequency of GCLK3 should be 32.768 kHz, thus sourcing the _Slow_ clock to _TARGET_IO_ component
+* Click **GENERATE PROJECT** (WARNING files modified will be overwritten), then **OK** on _Project Summary_ dialog
+
+
+### Configure clocks
 
 _Digital Phase Locked Loop_ (**DPLL**) component is essential for generating higher clock rate to the CPU, as well as various peripherals such as CAN bus which might require custom clock timing from a stable source.
 
