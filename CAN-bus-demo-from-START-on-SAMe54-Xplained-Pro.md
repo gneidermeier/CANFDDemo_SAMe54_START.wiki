@@ -29,29 +29,37 @@ We can easily add an instance of the SAMe54 timer peripheral and extend the exam
 * Still on DASHBOARD tab, under BASIC CONFIGURATION section set _Prescaler_ drop-down menu to **Divide by 1024** and timer tick in uS should be 1000 (default)
 * Click **GENERATE PROJECT** 
 
-Add code to bring up the timer driver - in `main()`, prior to entering infinite _while()_ loop, add the invocation of `TIMER_0_example()` i.e.:
+Insert the timer driver initialization in `main()`, prior to entering infinite _while()_ loop - add the invocation of `TIMER_0_example()` i.e.:
  
 ```
-	TIMER_0_example();
+TIMER_0_example();
 
-	while (1) {
+int main(void)
+{
+	atmel_start_init();
+
+	while (true) {
+		delay_ms(500);
+//		gpio_toggle_pin_level(LED0); // remove me
+	}
+}
 ```
 
-`TIMER_0_example()` is found to be implemented in the generated file _driver_examples.c_ - the timer task callback functions can also be found there. Add a _printf_ to see the triggering of the timer callback on the terminal emulator: 
+Note that I removed the LED toggle of the flasher example - open the generated file _driver_examples.c_ and insert a copy of the one line that toggles the LED into the timer task callback functions: 
 
 ```
 static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
 {
-	printf(" hello TIMER_0_task1_cb\r\n");
+		gpio_toggle_pin_level(LED0);
 }
 ```
 
-Periodic transmission of CAN message on timer0 (task2) callback can be demonstrated by calling `CAN_0_example()` (also implemented in the generated file _driver_examples.c_)
+The initialization of the timer peripheral in _TIMER_0_example()_ created a second timer task callback which will be used later in the tutorial.
 
 ```
 static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
 {
-	CAN_0_example();
+	// do something here
 }
 ```
 
