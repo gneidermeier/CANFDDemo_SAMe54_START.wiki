@@ -126,11 +126,9 @@ static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
 ``` 
 
 
-### Adding CAN peripheral
+### Add CAN peripheral
 
-A CAN-bus peripheral driver component is available to be added by Atmel START. An RTOS task can be used to demonstrate transmission of a series of CAN messages from the SAMe54.
-
-The CAN component configuration to be used will require a 40 MHz clock source. In the clock setup section above, DPLL0 component was added and configured to provide such a clock reference, but it must be further adjusted to provide 40 MHz to the CAN component. 
+A CAN-bus peripheral driver component is available in Atmel START. An timer task can be used to demonstrate transmission of a series of CAN messages from the SAMe54. The CAN peripheral requires a clock source - this example will utilize a 40 MHz clock source (based on CAN FD Demo example). In the clock setup section above, DPLL0 component was added and configured to provide such a clock reference, but it must be further adjusted to generate 40 MHz. 
 
 Set up clock source
 * Change to CLOCKS tab of Atmel START, click enable checkbox in _Generic clock generator 2_ source (GCLK2)
@@ -187,45 +185,23 @@ Please see the accompanying [CAN FD guide](CAN-Demo-on-SAMe54-Xplained-Pro) for 
 
 ### Monitoring CAN-bus on SAMe54
 
-This part of the guide will setup the demo project on SAMe54 board to receive message from the CAN-bus. 
-
-From Atmel START window, adding the Target IO component:
-
-* In _Atmel START_, switch to _DASHBOARD_ tab, click **Add software component**
-* Expand **Middleware**, expand **Utilities**, select **STDIO Redirect**, click **Add component(s)** (_TARGET_IO_ driver dependency automatically added)
-* Click **_gear_** icon on _TARGET_IO_ component
-* Change _COMPONENT SIGNALS_ set _RX_ and _TX_ to **PB24** and **PB25** respectively
-* Under _COMPONENT SETTINGS_, set _Instance_ to **SERCOM2**
-* Change _Baud rate_ to **115200**
-* Switching over to the _CLOCKS_ tab, click enable on _Generic clock generator 3_ (GCLK3)
-* On _GCLK3_, and click **_gear_** icon, set source of _GCLK3_ to **XOSC32K** and set _generic clock generator 3 division_ to **1**
-* Click close - output frequency of GCLK3 should be 32.768 kHz, thus sourcing the _Slow_ clock to _TARGET_IO_ component
-* Click **GENERATE PROJECT** (WARNING files modified will be overwritten), then **OK** on _Project Summary_ dialog
-
-Finally, the `CAN_0_rx_callback()` can be modified to show received CAN messages in the terminal window:
+The `CAN_0_rx_callback()` can be modified to show received CAN messages in the terminal window:
 
 ```
 void CAN_0_rx_callback(struct can_async_descriptor *const descr)
 {
-...
+	struct can_message msg;
+	uint8_t            data[64];
+	msg.data = data;
 	can_async_read(descr, &msg);
-
-
-	struct io_descriptor *io;
-	usart_sync_get_io_descriptor(&TARGET_IO, &io);
-	usart_sync_enable(&TARGET_IO);
-
-	static char ccc = '0';
-	ccc =  ++ccc <= '9' ? ccc : '0';
-	io_write(io, &ccc, 1);
-	io_write(io, (uint8_t *)msg.data, strlen(msg.data));
-	io_write(io, (uint8_t *)"\r", 1);	
-	io_write(io, (uint8_t *)"\n", 1);
-
+	
+	printf("%04X: %02X %02X %02X %02X %02X %02X %02X %02X\r\n", 
+		msg.id, data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7]);
+	
 	return;
 }
 ```
 
 ### Generating test messages from _PCANView_
 
-Please see the accompanying [CAN FD guide](CAN-Demo-on-SAMe54-Xplained-Pro) for more detail how to setup CAN-bus and monitoring tool to generate test messages onto CAN-bus from PCANView monitoring tool. 
+Please see the [previous guide](CAN-bus-Demo-on-SAMe54-Xplained-Pro) for more detail how to setup CAN-bus and monitoring tool to generate test messages onto CAN-bus from PCANView monitoring tool. 
