@@ -15,73 +15,6 @@ Requirements (see setup instructions on previous page):
 * Build (F7) and Debug (F5)
 
 
-### Add timer (printf didn't work in "while(0)" /?????? )
-### Installing a timer to execute periodic task 
-
-We can easily add an instance of the SAMe54 timer peripheral and extend the example to automate the periodic message transmission.
-
-* Choose "Project | Re-Configure Atmel Start Project"
-* On DASHBOARD tab click **Add software component** - OR - on CLOCK CONFIGURATOR  tab, click **+** icon next to COMPONENTS 
-* In ADD SOFTWARE COMPONENTS dialog, expand **Drivers**, select **Timer**, click **Add component(s)**
-* On DASHBOARD tab, click **_gear_** icon in _TIMER_0_ component that was just added
-* Under COMPONENT SETTINGS open the **Instance** drop-down menu and Select **TC0** 
-* Under CLOCKS open the **TC** drop-down menu and select **Generic clock generator 0** 
-* Still on DASHBOARD tab, under BASIC CONFIGURATION section set _Prescaler_ drop-down menu to **Divide by 1024** and timer tick in uS should be 1000 (default)
-* Click **GENERATE PROJECT** 
-
-Insert the timer driver initialization in `main()`, prior to entering infinite _while()_ loop - add the invocation of `TIMER_0_example()` i.e.:
- 
-```
-TIMER_0_example();
-
-int main(void)
-{
-	atmel_start_init();
-
-	while (true) {
-		delay_ms(500);
-//		gpio_toggle_pin_level(LED0); // remove me
-	}
-}
-```
-
-Note that I removed the LED toggle of the flasher example - open the generated file _driver_examples.c_ and insert a copy of the one line that toggles the LED into the timer task callback functions: 
-
-```
-static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
-{
-		gpio_toggle_pin_level(LED0);
-}
-```
-
-The initialization of the timer peripheral in _TIMER_0_example()_ created a second timer task callback which will be used later in the tutorial.
-
-```
-static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
-{
-	// do something here
-}
-```
-
-### Add serial port output
-
-The LED Flasher example should be working on the SAMe54w with no additional modification, that is, flashing the onboard LED every second. This is done in the background task (while()) and as such is adequate for example - timing established by delay_ms() which is not especially robust. Also would like the means to monitor the application by sending printf() to a terminal. 
-
-From Atmel START window, adding the Target IO component:
-
-* In _Atmel START_, switch to _DASHBOARD_ tab, click **Add software component**
-* Expand **Middleware**, expand **Utilities**, select **STDIO Redirect**, click **Add component(s)** (_TARGET_IO_ driver dependency automatically added)
-* Click **_gear_** icon on _TARGET_IO_ component
-* Change _COMPONENT SIGNALS_ set _RX_ and _TX_ to **PB24** and **PB25** respectively
-* Under _COMPONENT SETTINGS_, set _Instance_ to **SERCOM2**
-* Change _Baud rate_ to **115200**
-* Click on **CLOCKS** tab, then click enable on _Generic clock generator 3_ (GCLK3)
-* On _CLOCKS_ tab, click enable on _32KHz External Crystal_ (XOSC32K)
-* On _GCLK3_, and click **_gear_** icon, set source of _GCLK3_ to **XOSC32K** and set _generic clock generator 3 division_ to **1**
-* Click close - output frequency of GCLK3 should be 32.768 kHz, thus sourcing the _Slow_ clock to _TARGET_IO_ component
-* Click **GENERATE PROJECT** (WARNING files modified will be overwritten), then **OK** on _Project Summary_ dialog
-
-
 ### Configure clocks
 
 _Digital Phase Locked Loop_ (**DPLL**) component is essential for generating higher clock rate to the CPU, as well as various peripherals such as CAN bus which might require custom clock timing from a stable source.
@@ -116,21 +49,98 @@ static void task_led(void *p)
 ```
 
 
-### Adding CAN component
+### Installing a timer to execute periodic task 
+
+The LED Flasher example should be working on the SAMe54 with no additional modification, flashing the onboard LED at a definite interval. This is done in the background task (_while()_) and as such, is adequate for the example. However, the timing is established by looping over delay_ms(), which may not be especially robust. An instance of the SAMe54 timer peripheral can be added easily to provide a more stable timing reference for periodic task execution.
+
+* Choose "Project | Re-Configure Atmel Start Project"
+* On DASHBOARD tab click **Add software component** - OR - on CLOCK CONFIGURATOR  tab, click **+** icon next to COMPONENTS 
+* In ADD SOFTWARE COMPONENTS dialog, expand **Drivers**, select **Timer**, click **Add component(s)**
+* On DASHBOARD tab, click **_gear_** icon in _TIMER_0_ component that was just added
+* Under COMPONENT SETTINGS open the **Instance** drop-down menu and Select **TC0** 
+* Under CLOCKS open the **TC** drop-down menu and select **Generic clock generator 0** 
+* Still on DASHBOARD tab, under BASIC CONFIGURATION section set _Prescaler_ drop-down menu to **Divide by 1024** and timer tick in uS should be 1000 (default)
+* Click **GENERATE PROJECT** 
+
+Insert the timer driver initialization in `main()`, prior to entering infinite _while()_ loop - add the invocation of `TIMER_0_example()` i.e.:
+ 
+```
+TIMER_0_example(); // initialize timer peripheral
+
+int main(void)
+{
+	atmel_start_init();
+
+	while (true) {
+		delay_ms(500);
+//		gpio_toggle_pin_level(LED0); // remove me
+	}
+}
+```
+
+Note the removal of the LED toggle of the flasher example - open the generated file _driver_examples.c_ and insert a copy of the one line that toggles the LED into the timer task callback function: 
+
+```
+static void TIMER_0_task1_cb(const struct timer_task *const timer_task)
+{
+		gpio_toggle_pin_level(LED0);
+}
+```
+
+The LED should be seen toggling at a rate consistent with the assigned `TIMER_0_task1.interval` e.g. 100mS. The initialization of the timer peripheral in _TIMER_0_example()_ created an additional timer task callback which will be used later in the tutorial.
+
+```
+static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
+{
+	// do something here
+}
+```
+
+
+### Add serial port output
+
+It is quite useful to monitor the application by sending printf() to a terminal. 
+
+From Atmel START window, adding the Target IO component:
+
+* In _Atmel START_, switch to _DASHBOARD_ tab, click **Add software component**
+* Expand **Middleware**, expand **Utilities**, select **STDIO Redirect**, click **Add component(s)** (_TARGET_IO_ driver dependency automatically added)
+* Click **_gear_** icon on _TARGET_IO_ component
+* Change _COMPONENT SIGNALS_ set _RX_ and _TX_ to **PB24** and **PB25** respectively
+* Under _COMPONENT SETTINGS_, set _Instance_ to **SERCOM2**
+* Change _Baud rate_ to **115200**
+* Click on **CLOCKS** tab, then click enable on _Generic clock generator 3_ (GCLK3)
+* On _CLOCKS_ tab, click enable on _32KHz External Crystal_ (XOSC32K)
+* On _GCLK3_, and click **_gear_** icon, set source of _GCLK3_ to **XOSC32K** and set _generic clock generator 3 division_ to **1**
+* Click close - output frequency of GCLK3 should be 32.768 kHz, thus sourcing the _Slow_ clock to _TARGET_IO_ component
+* Click **GENERATE PROJECT** (WARNING files modified will be overwritten), then **OK** on _Project Summary_ dialog
+
+Timer callback with terminal output:
+
+```
+static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
+{
+	static ddd;
+	printf("TIMER_0_task2_cb  %X\r\n", ddd++);
+}
+``` 
+
+
+### Adding CAN peripheral
 
 A CAN-bus peripheral driver component is available to be added by Atmel START. An RTOS task can be used to demonstrate transmission of a series of CAN messages from the SAMe54.
 
-The CAN component configuration to be used will require a 40 MHz clock source. In the previous section, DPLL0 component was added and configured to provide such a clock reference, but it must be further divided down to provide 40 MHz to the CAN component. 
+The CAN component configuration to be used will require a 40 MHz clock source. In the clock setup section above, DPLL0 component was added and configured to provide such a clock reference, but it must be further adjusted to provide 40 MHz to the CAN component. 
 
-Set up clock source for CAN component
+Set up clock source
 * Change to CLOCKS tab of Atmel START, click enable checkbox in _Generic clock generator 2_ source (GCLK2)
 * Click the **_gear_** icon on _GCLK2_ source
 * In _CLOCK SETTINGS_, change _Generic clock generator 2 source_ to **DPLL0**
-* Uncheck _Divide Selection_, check _Output Enable_
+* Uncheck **Divide Selection**, check **Output Enable**
 * In _Generic clock generator 2 division_ enter  **3** 
 * Click *Close* on the _CLOCK SETTINGS_ dialog (CAN_0 component label should indicate output frequency of 40 MHz)
 
-Add CAN component
+Add CAN driver component
 * In _Atmel START_, switch to _DASHBOARD_ tab, click **Add software component**
 * In **ADD SOFTWARE COMPONENTS** dialog, expand **Drivers**, select **CAN** and click **Add component(s)**
 * Click the **_gear_** icon on _CAN_0_ component 
@@ -142,20 +152,34 @@ Add CAN component
 
 NOTE: BIT TIMINGs were copied from "CAN FD Example" and does not justify the actual timing register values being used.
 
-A little more Copy-and-paste programming should have the CAN-bus completely working on the SAMe54 and should be possible to transmit CAN message from SAMe54 board.
+A little more Copy-and-paste programming should have the CAN-bus working on the SAMe54 and should be possible to transmit CAN message from SAMe54 board.
 
 Add the following GPIO pin definition to _atmel_start_pins.h_:
+
 ```
 #define CAN_STDBY GPIO(GPIO_PORTC, 13)
 ```
 
-Add the pin configuration to _driver_init.c_:
+Add the GPIO pin setup into `system_init()` in _driver_init.c_:
 ```
+void system_init(void)
+{
+	init_mcu();
+
 	gpio_set_pin_level(CAN_STDBY, false);
 
 	// Set pin direction to output
 	gpio_set_pin_direction(CAN_STDBY, GPIO_DIRECTION_OUT);
 	gpio_set_pin_function(CAN_STDBY, GPIO_PIN_FUNCTION_OFF);
+```
+
+Finally, add a periodic message generation to a timer callback e.g.:
+
+```
+static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
+{
+	CAN_0_example();
+}
 ```
 
 Please see the accompanying [CAN FD guide](CAN-Demo-on-SAMe54-Xplained-Pro) for more detail how to setup CAN-bus and monitoring tool. 
