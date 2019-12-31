@@ -12,7 +12,7 @@ Requirements:
 * Connect board to PC with micro-USB cable connected to "DEBUG USB" on the board.
 * Open a serial communication terminal emulator program and configure Virtual COM port to 115200-
 
-Next ... [CAN-Demo-on-SAMe54-Xplained-Pro](CAN-Demo-on-SAMe54-Xplained-Pro)
+Next ... [CAN-Demo-on-SAMe54-Xplained-Pro](CAN-bus-Demo-on-SAMe54-Xplained-Pro)
 
 
 ### Reference:
