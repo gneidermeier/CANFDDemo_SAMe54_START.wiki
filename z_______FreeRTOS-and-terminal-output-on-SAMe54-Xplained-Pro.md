@@ -1,3 +1,16 @@
+
+* Use CPU 12Mhz of default projct
+* Add CAN module ... intend 500k
+* 12Mhz / 500k = 24
+* So 1 tBIT @ 500k could be realized by 24 CPU clocks, i.e. can use tQ == tCPU 
+* 24 is a good number of tQ  (fits the range of programmability provided by the CAN registers)
+* Use 75% ... 
+*             NTSEG2 = 6
+*             NTSEG1 = 24 - 6 - 1 = 17 
+*  | 1 | 17   | 6  |    ... showing  SynSeg 1, and PropSeg+Tseg1 == 17
+* values in _hpl_can_config.h_ are as calculated (input to registers decrement 1 ('one more than the programmed value is used')
+
+
 This guide will demonstrate FreeRTOS on SAMe54 Xplained Pro eval board. This tutorial may also serve as a very superficial introduction to [Atmel START](https://start.atmel.com/) web based graphical configuration tool.
 
 Requirements:
