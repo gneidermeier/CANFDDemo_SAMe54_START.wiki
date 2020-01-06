@@ -1,96 +1,68 @@
+This guide will demonstrate a minimal software project to use the CAN module on SAMe54 Xplained Pro.
+
+LED Flasher example project as imported, has CPU clocked from the external oscillator (XOSC1) at 12 MHz.
+
+CAN module must be clocked by a GCLK source. The GCLK can in turn source its clock reference by the external oscillator - does not necessarily need to be sourced from DPLL (are there advantages?)
 
 * Use CPU 12Mhz of default projct
 * Add CAN module ... intend 500k
+* CAN module at 500k so CAN bit-time tBIT = 1/500k
+
+If the CAN bus is to be clocked directly by CPU clock (no baudrate prescale), then take 1/fCPU as the CAN bus time-quanta tQ, and dividing this into the CAN bit-time tBIT results in the following simplified expression ... 
 * 12Mhz / 500k = 24
-* So 1 tBIT @ 500k could be realized by 24 CPU clocks, i.e. can use tQ == tCPU 
-* 24 is a good number of tQ  (fits the range of programmability provided by the CAN registers)
-* Use 75% ... 
+... resulting in one CAN bit-time tBIT corresponding to 24 CPU clock cycles tCPU.
+
+* 24 fits the range of programmability accommodated by the CAN registers
+* 1 tBIT @ 500k spans 24 CPU clocks, i.e.  tQ == tCPU  (no additional BRP required)
+* Using sample-point at 75% ... 
 *             NTSEG2 = 6
 *             NTSEG1 = 24 - 6 - 1 = 17 
-*  | 1 | 17   | 6  |    ... showing  SynSeg 1, and PropSeg+Tseg1 == 17
+NTSEG1 is the sum of time-segment before sample point, plus time of the Prop segment. The Prop segment is not set directly, but rather, the value of NTSEG1 is sum of Prop Segment plus PhaseSeg1. Sync Segment is fixed at 1 tQ, and tSYNC does count toward total tBIT (24 tQ) and counts toward the 75% sample time. Therefore, 1 is subtracted from the NTSEG1 value.
+
+*  | 1 | 17   | 6  |    ... showing  SynSeg 1, and PropSeg+PhaseSeg1 == 17 and PhaseSeg2 == 6
 * values in _hpl_can_config.h_ are as calculated (input to registers decrement 1 ('one more than the programmed value is used')
 
+Open START, add CAN module, uncheck FD and BR enabled, enter 1, 19, 2, 1 under NORMAL BIT TIMING.
+SJW becomes important for properly calibrating the system accounting for component tolerance and bus length, but not critical for this lab experiment. 1 is used for re-syn jump width with no further justification.
 
-This guide will demonstrate FreeRTOS on SAMe54 Xplained Pro eval board. This tutorial may also serve as a very superficial introduction to [Atmel START](https://start.atmel.com/) web based graphical configuration tool.
+CAN_0 component at same freq. as CPU and can be clocked also from GCLK0 for now.
+Under COMPONENT SIGNALS set RX and TX to pins PB13 & PB12 respectively
+Driver Instance should indicate CAN1
 
-Requirements:
-* SAM E54 Xplained Pro eval board
-* Micro USB cable (not supplied with the board)
-* Computer with [Atmel Studio](https://www.microchip.com/mplab/avr-support/atmel-studio-7) installed
-* Terminal emulator program installed on development computer
+GENERATE PROEJCT
 
-### Generating starter project
-* Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and choose "BROWSE EXAMPLES"
-* Filter by category "I/O" and/or Board: e.g. "SAM E54 Xplained Pro"
-* Select "LED flash", Download Selected Example
-* In Atmel Studio, "File | Import | Atmel Start Project" and select _LED flasher.atzip_
-* Build (F7) and Debug (F5)
-
-
-
-### Reconfigure main clock for 120Mhz
-Based on clock setup in DAC Example using Timer Event and DMA
-
-Enable XOSC32K, DPLL0 and GCLK3
-XOSCK32K enable 32KHz Output Enable  and Crystal connected XIN32/XOUT32 Enable
-GCLK3 Clock Source XOSC32K, output should be at 32.768kHz
-Enable GCLK1, source from XOSC1, division 12 (output 1 MHz)
-
-DPLL0 Clock Source XOSC32K, LDRFP=1, LDRIP = 3661, check Lock Bypass .. output to be 119.997 MHz
-^H^H^H^
-DPLL0 Clock Source GCLK1, LDRFP=0, LDRIP = 119  (output 120 MHz)
-
-Change main clock GCLK0 source to DPLL0 such that CPU clock = 120 MHz
-
-
-### adding FreeRTOS v10.0
-
-
-
-### Adding Target IO component   ..... NG?
-* ADD SOFTWARE COMPONENTS -> expand 'Middleware', expand 'Utilities', select 'STDIO Redirect' .. click 'Add component(s)' (TARGET_IO driver dependency automatically added)
-* Click _gear_ icon on TARGET_IO component
-* Change COMPONENT SIGNALS RX: TX: to PB24 & PB25 respectively
-* Under COMPONENT SETTINGS, change Instance to SERCOM2
-* Change Baud rate: to 115200
-
-* Enable GCLK3 as source of "Slow" clock to Target IO (32768 Hz), and click _gear_ icon, set  source GCLK3 to XOSC32K and set division: to 1. Click close - output frequency of GCLK3 should be 32.768 kHz
-* Click GENERATE PROJECT
-* Click OK on Project Summary dialog
-
-Try inserting call to example TARGET_IO function in the body of the RTOS task, check for output on terminal emulator:
-
-```
-static void task_led(void *p)
+Add the following GPIO pin definition to atmel_start_pins.h:
+`
+#define CAN_STDBY GPIO(GPIO_PORTC, 13)
+`
+Add the GPIO pin setup into system_init() in driver_init.c:
+`
+void system_init(void)
 {
-	static int ddd;
-	(void)p;
-	for (;;) {
-		gpio_toggle_pin_level(LED0);
-		os_sleep(200);
-		TARGET_IO_example();
-	}
-}
-```
+	init_mcu();
 
-Modify TARGET_IO_example() 
+	gpio_set_pin_level(CAN_STDBY, false);
 
-```
-void TARGET_IO_example(void)
+	// Set pin direction to output
+	gpio_set_pin_direction(CAN_STDBY, GPIO_DIRECTION_OUT);
+	gpio_set_pin_function(CAN_STDBY, GPIO_PIN_FUNCTION_OFF);
+`
+Finally, add a periodic message generation to main():
+`
+void main()
 {
-	struct io_descriptor *io;
-	usart_sync_get_io_descriptor(&TARGET_IO, &io);
-	usart_sync_enable(&TARGET_IO);
-
-	static char ccc = '0';
-	ccc =  ++ccc <= '9' ? ccc : '0';
-	io_write(io, &ccc, 1);
-	io_write(io, (uint8_t *)"Hello World!", 12);
-	io_write(io, (uint8_t *)"\r", 1);	
-	io_write(io, (uint8_t *)"\n", 1);
+	CAN_0_example();
 }
-```
+`
 
-Verify LED toggle every 200 mS (or whatever the length of _os_sleep() happens to be set at) and verify the message display on serial terminal.
+With this working should be possible to see the CAN messages logged on the external tool.
+
+
+# add serial port IO
+
+
+
+
+
 
 
