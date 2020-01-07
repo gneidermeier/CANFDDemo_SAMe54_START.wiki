@@ -32,9 +32,11 @@ In the CAN_0 configuration, look for the section _NORMAL BIT TIMING AND PRESCALE
 Nearly finished .. additional code to configure CAN_STDBY (TODO: explain what this is, why needed and why have to add manually)
 
 Add the following GPIO pin definition to atmel_start_pins.h:
+
 `
 #define CAN_STDBY GPIO(GPIO_PORTC, 13)
 `
+
 Add the GPIO pin setup into system_init() in driver_init.c:
 `
 void system_init(void)
@@ -47,44 +49,24 @@ void system_init(void)
 	gpio_set_pin_direction(CAN_STDBY, GPIO_DIRECTION_OUT);
 	gpio_set_pin_function(CAN_STDBY, GPIO_PIN_FUNCTION_OFF);
 `
-Finally, add a periodic message generation to main():
+
+Finally, invoke the `CAN_0_example()` from main() to generate the test messages:
+
 `
-void main()
+int main(void)
 {
-	CAN_0_example();
+	atmel_start_init();
+
+	while (true) {
+		delay_ms(500);
+		gpio_toggle_pin_level(LED0);
+
+		CAN_0_example();
+	}
 }
 `
 
-With this working should be possible to see the CAN messages logged on the external tool.
-
-
-### Add serial port output
-
-It is quite useful to monitor the application by sending printf() to a terminal. 
-
-From Atmel START window, adding the Target IO component:
-
-* In _Atmel START_, switch to _DASHBOARD_ tab, click **Add software component**
-* Expand **Middleware**, expand **Utilities**, select **STDIO Redirect**, click **Add component(s)** (_TARGET_IO_ driver dependency automatically added)
-* Click **_gear_** icon on _TARGET_IO_ component
-* Change _COMPONENT SIGNALS_ set _RX_ and _TX_ to **PB24** and **PB25** respectively
-* Under _COMPONENT SETTINGS_, set _Instance_ to **SERCOM2**
-* Change _Baud rate_ to **115200**
-* Click on **CLOCKS** tab, then click enable on _Generic clock generator 3_ (GCLK3)
-* On _CLOCKS_ tab, click enable on _32KHz External Crystal_ (XOSC32K)
-* On _GCLK3_, and click **_gear_** icon, set source of _GCLK3_ to **XOSC32K** and set _generic clock generator 3 division_ to **1**
-* Click close - output frequency of GCLK3 should be 32.768 kHz, thus sourcing the _Slow_ clock to _TARGET_IO_ component
-* Click **GENERATE PROJECT** (WARNING files modified will be overwritten), then **OK** on _Project Summary_ dialog
-
-Timer callback with terminal output:
-
-```
-static void TIMER_0_task2_cb(const struct timer_task *const timer_task)
-{
-	static ddd;
-	printf("TIMER_0_task2_cb  %X\r\n", ddd++);
-}
-``` 
+With this working it should be possible to see the CAN messages logged on the external tool.
 
 
 ### CAN peripheral timing register details
