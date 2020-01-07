@@ -71,7 +71,10 @@ With this working it should be possible to see the CAN messages logged on the ex
 
 
 ### CAN peripheral timing register details
+For authoritative [Understanding Microchip’s CAN Module Bit Timing AN754](http://ww1.microchip.com/downloads/en/appnotes/00754.pdf)
 
+![CAN Module Bit Timing](CAN_Module_Bit_Timing.png)
+  
 If the CAN bus is to be clocked directly by CPU clock (no baudrate prescale), then take 1/fCPU as the CAN bus time-quanta tQ, and dividing this into the CAN bit-time tBIT results in the following simplified expression ... 
 * 12Mhz / 500k = 24
 ... resulting in one CAN bit-time tBIT corresponding to 24 CPU clock cycles tCPU.
