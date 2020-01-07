@@ -71,19 +71,35 @@ With this working it should be possible to see the CAN messages logged on the ex
 
 
 ### CAN peripheral timing register details
-For authoritative [Understanding Microchip’s CAN Module Bit Timing AN754](http://ww1.microchip.com/downloads/en/appnotes/00754.pdf)
+
+This section provides some detail on the configuration of the CAN bus timing registers ("normal" mode of CAN 2.0, not the FD/BR enhancements). For authoritative reference please consult suitable documentation such as [Understanding Microchip’s CAN Module Bit Timing AN754](http://ww1.microchip.com/downloads/en/appnotes/00754.pdf)
+
+Generally, a system such as an automobile will have established the use of the CAN bus at a given bit rate. The bit rate is determined by consideration of a number of factors where physical bus topology (bus length and number of nodes) is probably the most significant consideration. The maximum reliable bit rate that can be achieved on a given bus topology is impacted by the length of the bus.
+
+This guide will take the desired CAN bus bit rate to be 500 kb/s. In this very simple example, the CPU clock is already configured with 12 Mhz source from _GCLK1_ - note that 12 Mhz is a multiple of the desired CAN bus rate and it should be possible to also clock the CAN bus from _GCLK1_ without requiring any further clock division or prescale factor. 
 
 ![CAN Module Bit Timing](images/CAN_Module_Bit_Timing.png)
-  
-If the CAN bus is to be clocked directly by CPU clock (no baudrate prescale), then take 1/fCPU as the CAN bus time-quanta tQ, and dividing this into the CAN bit-time tBIT results in the following simplified expression ... 
-* 12Mhz / 500k = 24
-... resulting in one CAN bit-time tBIT corresponding to 24 CPU clock cycles tCPU.
+
+One bit time on the CAN bus is established by a series of timing steps which comprise 4 discrete phases of processing one CAN bit and add up to 1 Nominal Bit Time (NBT or tBIT): 
+* Synchronization segment
+* Propogation segment
+* Phase segment 1
+* Phase segment 2
+
+tBIT is therefore a multiple of tOSC. As described above, tOSC has been derived by the SAMe54 clock system. The CAN module provides further means to adjust tOSC by way of the baud rate prescale (BRP).
+
+Taking 1/fCPU as the CAN bus time-quanta tQ, and dividing this into the CAN bit-time tBIT results in the following simplified expression ... 
+```
+ 12Mhz / 500k = 24
+```
+... resulting in one CAN bit-time tBIT corresponding to 24 CPU clock cycles tOSC.
 
 * 24 fits the range of programmability accommodated by the CAN registers
-* 1 tBIT @ 500k spans 24 CPU clocks, i.e.  tQ == tCPU  (no additional BRP required)
+* 1 tBIT @ 500k spans 24 CPU clocks, i.e.  tQ == tOSC  (no additional BRP required)
 * Using sample-point at 75% ... 
 *             NTSEG2 = 6
 *             NTSEG1 = 24 - 6 - 1 = 17 
+
 NTSEG1 is the sum of time-segment before sample point, plus time of the Prop segment. The Prop segment is not set directly, but rather, the value of NTSEG1 is sum of Prop Segment plus PhaseSeg1. Sync Segment is fixed at 1 tQ, and tSYNC does count toward total tBIT (24 tQ) and counts toward the 75% sample time. Therefore, 1 is subtracted from the NTSEG1 value.
 
 *  | 1 | 17   | 6  |    ... showing  SynSeg 1, and PropSeg+PhaseSeg1 == 17 and PhaseSeg2 == 6
