@@ -31,15 +31,15 @@ In the CAN_0 configuration, look for the section _NORMAL BIT TIMING AND PRESCALE
 
 Nearly finished .. additional code to configure CAN_STDBY (TODO: explain what this is, why needed and why have to add manually)
 
-Add the following GPIO pin definition to atmel_start_pins.h:
+Add the following GPIO pin definition to _atmel_start_pins.h_:
 
-`
+```
 #define CAN_STDBY GPIO(GPIO_PORTC, 13)
-`
+```
 
-Add the GPIO pin setup into system_init() in driver_init.c:
+Add the GPIO pin setup into system_init() in _driver_init.c_:
 
-`
+```
 void system_init(void)
 {
 	init_mcu();
@@ -49,11 +49,11 @@ void system_init(void)
 	// Set pin direction to output
 	gpio_set_pin_direction(CAN_STDBY, GPIO_DIRECTION_OUT);
 	gpio_set_pin_function(CAN_STDBY, GPIO_PIN_FUNCTION_OFF);
-`
+```
 
 Finally, invoke the `CAN_0_example()` from main() to generate the test messages:
 
-`
+```
 int main(void)
 {
 	atmel_start_init();
@@ -65,7 +65,7 @@ int main(void)
 		CAN_0_example();
 	}
 }
-`
+```
 
 With this working it should be possible to see the CAN messages logged on the external tool.
 
