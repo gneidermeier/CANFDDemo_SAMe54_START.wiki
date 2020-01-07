@@ -38,6 +38,7 @@ Add the following GPIO pin definition to atmel_start_pins.h:
 `
 
 Add the GPIO pin setup into system_init() in driver_init.c:
+
 `
 void system_init(void)
 {
