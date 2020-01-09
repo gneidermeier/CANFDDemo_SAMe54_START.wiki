@@ -178,5 +178,5 @@ void CAN_0_rx_callback(struct can_async_descriptor *const descr)
 
 Verify on terminal emulator that the SAMe54 is receiving the message sent from PCAN-View. 
 
-Next: [CAN bus with FreeRTOS on SAMe54 Xplained Pro](https://github.com/gneidermeier/CANFDDemo_SAMe54_START/wiki/CAN-bus-with-FreeRTOS-on-SAMe54-Xplained-Pro)
+Next: [CAN bus with FreeRTOS on SAMe54 Xplained Pro](https://github.com/gneidermeier/CANFDDemo_SAMe54_START/wiki/CAN-Bus-timing,-minimal-example-on-SAMe54-Xplained-Pro)
 
