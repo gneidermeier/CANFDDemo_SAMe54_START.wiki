@@ -79,7 +79,7 @@ A typical development task would be to integrate some new device into a system w
 
 This guide will take the desired CAN bus bit rate to be 500 kb/s. In this very simple example, the CPU clock is already configured with 12 Mhz source from _GCLK1_ - note that 12 Mhz is a multiple of the desired CAN bus rate and it should be possible to also clock the CAN bus from _GCLK1_ without requiring any further clock division or prescale factor. 
 
-![CAN Module Bit Timing](images/CAN_Module_Bit_Timing.png)
+![CAN Module Bit Timing](images/CAN_Module_Bit_Segments.png)
 
 One _bit time_ on the CAN bus is established by a series of timing steps which comprise 4 discrete phases of processing one CAN bit and add up to 1 Nominal Bit Time (NBT or tBIT): 
 * Synchronization segment
