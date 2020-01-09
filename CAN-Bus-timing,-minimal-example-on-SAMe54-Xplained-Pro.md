@@ -75,7 +75,7 @@ With this working it should be possible to see the CAN messages logged on the ex
 
 This section provides some detail on the configuration of the CAN bus timing registers ("normal" mode of CAN 2.0, not the FD/BR enhancements). For authoritative reference please consult suitable documentation such as [Understanding Microchip’s CAN Module Bit Timing AN754](http://ww1.microchip.com/downloads/en/appnotes/00754.pdf)
 
-A typical development task would be to integrate some new device into a system where the CAN bus is already established at a certain bit rate, e.g. 250 kb/s, 500 kb/s. The actual bit rate used is determined by consideration of a number of factors where physical bus topology (bus length and number of nodes) is probably the most significant consideration. The maximum reliable bit rate that can be achieved on a given bus topology is impacted by the length of the bus.
+A typical development task would be to integrate some new device into a system where the CAN bus is already established at a certain bit rate, e.g. 250 kb/s, 500 kb/s. The actual bit rate used is determined by considering a number of criteria. The maximum reliable bit rate that can be achieved on a given bus topology is impacted by the length of the bus, so physical bus topology (bus length and number of nodes) is probably the most significant factor.
 
 This guide will take the desired CAN bus bit rate to be 500 kb/s. In this very simple example, the CPU clock is already configured with 12 Mhz source from _GCLK1_ - note that 12 Mhz is a multiple of the desired CAN bus rate and it should be possible to also clock the CAN bus from _GCLK1_ without requiring any further clock division or prescale factor. 
 
@@ -88,7 +88,7 @@ Refer to the diagram above (reproduced from [Understanding Microchip’s CAN Mod
 * Phase segment 1
 * Phase segment 2
 
-_tBIT_ is a multiple of the clock source supplied to the CAN peripheral (_tOSC_). On the SAMe54, _tOSC_ is supplied by a _GCLK_ module (which in turn is derived from the 12 Mhz crystal oscillator _XOSC1_). The CAN module provides further means to adjust _tOSC_ by way of the baud rate prescaler (_BRP_). In this example, _tOSC_ of 12 Mhz is used directly with no prescaling (uses _BRP of 1). Regardless, the output of the _BRP_ is taken as the _time quanta_ (_tQ_) - the segment timing values (as entered into the CAN module configuration in the previous section) are specified in terms of a number _tQ_.
+_tBIT_ is a multiple of the clock source supplied to the CAN peripheral (_tOSC_). On the SAMe54, _tOSC_ is supplied by a _GCLK_ module (which in turn is derived from the 12 Mhz crystal oscillator _XOSC1_). The CAN module provides further means to adjust _tOSC_ by way of the baud rate prescaler (_BRP_). In this example, _tOSC_ of 12 Mhz is used directly with no prescaling (uses _BRP_ of 1). Regardless, the output of the _BRP_ is taken as the _time quanta_ (_tQ_) - the segment timing values (as entered into the CAN module configuration in the previous section) are specified in terms of a number _tQ_.
 
 ![CAN Module Bit Segments](images/CAN_Module_Bit_Timing.png)
 
@@ -97,9 +97,9 @@ The total number of time quanta comprising a bit time is a function of the oscil
   tBIT / tOSC = (1/500k) / (1/12M) = 1/500k * 12M = 12M / 500k = 24 
 ```
 
-... resulting in one CAN bit-time of 24 time quanta.
+... resulting in one bit-time of 24 time quanta.
 
-In order to determine the actual segment value used, the sample point (as a percentage of the nominal bit time) must be known. A general practice is to start with 75% sample point. 
+In order to determine the actual segment values to be used, the sample point (as a percentage of the nominal bit time) must be known. A general practice is to start with 75% sample point. 
 
 First revisiting the programmable registers:
 * NTSEG1: nominal time segment before sample point - sum of Prop_seg and Phase_Seg1
@@ -114,6 +114,8 @@ Notes:
 * NTSEG1 does not include SyncSeg time, so NTSEG1 is adjusted (-1) to account for the length of SyncSeg (fixed at 1 _tQ_)
 
 Additional note about using START configurator:
-NTSEG values as determined above are NOT the values programmed to CAN configuration registers. As stated in the SAMD5x/E5x Data Sheet " actual interpretation by the hardware of this value is such that one more than the programmed value is used". Therefore, to program these registers, you would subtract 1 from the calculated segment values. START decrements the input values by 1 automatically. This can be seen in the file _hpl_can_config.h_.
+NTSEG values as determined above are NOT the actual values programmed to CAN configuration registers. As stated in the SAMD5x/E5x Data Sheet "actual interpretation by the hardware of this value is such that one more than the programmed value is used". Therefore, to program these registers, you would subtract 1 from the calculated segment values. START decrements the input values by 1 automatically. This can be seen in the file _hpl_can_config.h_.
 
 SJW becomes important for properly calibrating the system accounting for component tolerance and bus length, but not critical for this lab experiment. 1 is used for re-syn jump width with no further justification.
+
+Next: [CAN bus demo from template on SAMe54 Xplained Pro](https://github.com/gneidermeier/CANFDDemo_SAMe54_START/wiki/CAN-bus-demo-from-template-on-SAMe54-Xplained-Pro)
