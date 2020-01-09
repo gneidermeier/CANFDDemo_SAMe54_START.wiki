@@ -7,10 +7,11 @@ This guide will demonstrate a minimal software project to use the CAN module on 
 * In Atmel Studio, [File | Import | Atmel Start Project] and select the downloaded project bundle _LED flasher.atzip_
 * Build (F7) and Debug (F5)
 
-This demonstration will illustrate a minimal configuration of the CAN bus timing registers to achieve a CAN bus rate of 500 kHz. The SAMe54 CAN module must be clocked by a generic clock (_GCLK_). The LED Flasher example project as imported, has CPU clocked from the external oscillator (_XOSC1_) at 12 MHz. The GCLK instance can also be configured to use _XOSC1_ as well. 
+This demonstration will illustrate a minimal configuration of the CAN bus timing registers to achieve a CAN bus rate of 500 kb/s. The SAMe54 CAN module must be clocked by a generic clock (_GCLK_). The LED Flasher example project as imported, has CPU clocked from the external oscillator (_XOSC1_) at 12 MHz. The GCLK instance can also be configured to use _XOSC1_ as well. 
 
 
-### Add software component CAN driver 
+### Add CAN driver software component 
+
 * In _Atmel START_, switch to _DASHBOARD_ tab, click **Add software component**
 * In **ADD SOFTWARE COMPONENTS** dialog, expand **Drivers**, select **CAN** and click **Add component(s)**
 * Click the **_gear_** icon on _CAN_0_ component 
@@ -19,7 +20,7 @@ This demonstration will illustrate a minimal configuration of the CAN bus timing
 * Driver _Instance_ should indicate **CAN1**
 
 On the DASHBOARD tab, scroll down to find the configuration for CAN_0 peripheral - look for the section _BASIC CONFIGURATION_
-* uncheck FD Enable and BR Enabled if they are checked
+* uncheck FD Enable and BR Enable if they are checked
 * ignore Data Quality of Service for now (TODO: confirm what regs are affected by this setting)
 
 In the CAN_0 configuration, look for the section _NORMAL BIT TIMING AND PRESCALER_
@@ -74,13 +75,13 @@ With this working it should be possible to see the CAN messages logged on the ex
 
 This section provides some detail on the configuration of the CAN bus timing registers ("normal" mode of CAN 2.0, not the FD/BR enhancements). For authoritative reference please consult suitable documentation such as [Understanding Microchip’s CAN Module Bit Timing AN754](http://ww1.microchip.com/downloads/en/appnotes/00754.pdf)
 
-Generally, a system such as an automobile will have established the use of the CAN bus at a given bit rate. The bit rate is determined by consideration of a number of factors where physical bus topology (bus length and number of nodes) is probably the most significant consideration. The maximum reliable bit rate that can be achieved on a given bus topology is impacted by the length of the bus.
+A typical development task would be to integrate some new device into a system where the CAN bus is already established at a certain bit rate, e.g. 250 kb/s, 500 kb/s. The actual bit rate used is determined by consideration of a number of factors where physical bus topology (bus length and number of nodes) is probably the most significant consideration. The maximum reliable bit rate that can be achieved on a given bus topology is impacted by the length of the bus.
 
 This guide will take the desired CAN bus bit rate to be 500 kb/s. In this very simple example, the CPU clock is already configured with 12 Mhz source from _GCLK1_ - note that 12 Mhz is a multiple of the desired CAN bus rate and it should be possible to also clock the CAN bus from _GCLK1_ without requiring any further clock division or prescale factor. 
 
 ![CAN Module Bit Timing](images/CAN_Module_Bit_Timing.png)
 
-One bit time on the CAN bus is established by a series of timing steps which comprise 4 discrete phases of processing one CAN bit and add up to 1 Nominal Bit Time (NBT or tBIT): 
+One _bit time_ on the CAN bus is established by a series of timing steps which comprise 4 discrete phases of processing one CAN bit and add up to 1 Nominal Bit Time (NBT or tBIT): 
 * Synchronization segment
 * Propogation segment
 * Phase segment 1
