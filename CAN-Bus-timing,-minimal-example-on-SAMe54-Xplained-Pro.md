@@ -79,15 +79,16 @@ A typical development task would be to integrate some new device into a system w
 
 This guide will take the desired CAN bus bit rate to be 500 kb/s. In this very simple example, the CPU clock is already configured with 12 Mhz source from _GCLK1_ - note that 12 Mhz is a multiple of the desired CAN bus rate and it should be possible to also clock the CAN bus from _GCLK1_ without requiring any further clock division or prescale factor. 
 
-![CAN Module Bit Timing](images/CAN_Module_Bit_Segments.png)
+![CAN Module Bit Segments](images/CAN_Module_Bit_Segments.png)
 
-One _bit time_ on the CAN bus is established by a series of timing steps which comprise 4 discrete phases of processing one CAN bit and add up to 1 Nominal Bit Time (NBT or tBIT): 
+Refer to the diagram above (reproduced from [Understanding Microchip’s CAN Module Bit Timing AN754](http://ww1.microchip.com/downloads/en/appnotes/00754.pdf)). The 4 discrete time segments comprise one _nominal bit time_ (_tBIT_): 
+
 * Synchronization segment
 * Propogation segment
 * Phase segment 1
 * Phase segment 2
 
-tBIT is therefore a multiple of tOSC. As described above, tOSC has been derived by the SAMe54 clock system. The CAN module provides further means to adjust tOSC by way of the baud rate prescale (BRP).
+_tBIT_ is a multiple of the clock source supplied to the CAN peripheral (_tOSC_). On the SAMe54, _tOSC_ is supplied by a _GCLK_ module (which in turn is derived from the 12 Mhz crystal oscillator _XOSC1_). The CAN module provides further means to adjust _tOSC_ by way of the baud rate prescaler (_BRP_). In this example, _tOSC_ of 12 Mhz can be used directly with no prescaling (uses _BRP of 1). Regardless, the output of the _BRP_ is taken as the _time quanta_ (_tQ_) - the segment timing values (as entered into the CAN module configuration in the previous section) are specified in terms of a number _tQ_.
 
 Taking 1/fCPU as the CAN bus time-quanta tQ, and dividing this into the CAN bit-time tBIT results in the following simplified expression ... 
 ```
