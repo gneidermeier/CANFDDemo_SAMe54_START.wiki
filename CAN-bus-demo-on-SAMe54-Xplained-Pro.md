@@ -22,6 +22,7 @@ Requirements:
 * Downloads for PEAK PCAN-USB Adapter can be found on the [Produkt CD](https://www.peak-system.com/produktcd/) web page
 * Warning from manufacturer **_Do not use a USB extension cable to connect the PCANUSB adapter to the computer_**
 * Also warning **_Install the driver before you connect the adapter to the computer_** 
+* see [Testing SAMe54 CAN-bus receiver](#Testing same54-can-bus-receiver)
 
 ### Generating and importing example project into Atmel Studio
 * Open [Atmel START web based graphical configuration tool ](https://start.atmel.com/) and click **BROWSE EXAMPLES**
