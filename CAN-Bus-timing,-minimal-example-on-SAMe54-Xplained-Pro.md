@@ -15,7 +15,7 @@ This demonstration will illustrate a minimal configuration of the CAN bus timing
 * In _Atmel START_, switch to _DASHBOARD_ tab, click **Add software component**
 * In **ADD SOFTWARE COMPONENTS** dialog, expand **Drivers**, select **CAN** and click **Add component(s)**
 * Click the **_gear_** icon on _CAN_0_ component 
-* Under _CLOCKS_ set _CAN_ to **_Generic clock generator 2_**
+* Under _CLOCKS_ set _CAN_ to **_Generic clock generator 0_**
 * Under _COMPONENT SIGNALS_ set _RX_ and _TX_ to pins **PB13** & **PB12** respectively
 * Driver _Instance_ should indicate **CAN1**
 
@@ -30,7 +30,7 @@ In the CAN_0 configuration, look for the section _NORMAL BIT TIMING AND PRESCALE
 * enter **1** for _Data (Re)Synchronization Jump Width_ 
 * Click **GENERATE PROJECT** (WARNING files modified will be overwritten)
 
-Nearly finished .. additional code to configure CAN_STDBY (TODO: explain what this is, why needed and why have to add manually)
+Nearly finished .. additional code to configure CAN_STDBY must be added manually:
 
 Add the following GPIO pin definition to _atmel_start_pins.h_:
 
@@ -68,7 +68,7 @@ int main(void)
 }
 ```
 
-With this working it should be possible to see the CAN messages logged on the external tool.
+With this working it should be possible to see the CAN messages logged on the external tool - see [previous guide](https://github.com/gneidermeier/CANFDDemo_SAMe54_START/wiki/CAN-bus-demo-on-SAMe54-Xplained-Pro#testing-same54-can-bus-receiver) for details about setting up PEAK PCAN-USB Adapter.
 
 
 ### CAN peripheral timing register details
