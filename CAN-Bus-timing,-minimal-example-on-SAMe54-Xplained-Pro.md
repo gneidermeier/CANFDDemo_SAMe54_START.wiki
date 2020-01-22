@@ -99,9 +99,9 @@ The total number of time quanta comprising a bit time is a function of the oscil
 
 ... resulting in one bit-time of 24 time quanta.
 
-In order to determine the actual segment values to be used, the sample point (as a percentage of the nominal bit time) must be known. A general practice is to start with 75% sample point. 
+In order to determine the actual segment values to be used, the sample point (as a percentage of the nominal bit time) must be chosen. A general practice is to start with 75% sample point. 
 
-First revisiting the programmable registers:
+First, revisiting the programmable registers:
 * NTSEG1: nominal time segment before sample point - sum of Prop_seg and Phase_Seg1
 * NTSEG2: time segment after sample point
 
