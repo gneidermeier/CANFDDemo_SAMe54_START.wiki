@@ -6,7 +6,7 @@ BUSMASTER is a useful addition to the low-cost CAN bus tool box. BUSMASTER provi
 
 The current version of BUSMASTER at this time is 3.2.2.  Download it from [BUSMASTER home page](https://rbei-etas.github.io/busmaster/)
 
-User documentation for BUSMASTER is found in the [PDF help file](https://github.com/rbei-etas/busmaster-documents/blob/master/help.pdf)
+This guide is intended to serve only as a supplement to the BUSMASTER user documentation, which can be found in the [PDF help file](https://github.com/rbei-etas/busmaster-documents/blob/master/help.pdf)
 
 
 ### Installation of GCC for node simulation
@@ -61,8 +61,50 @@ A new simulation node can be setup as an entirely new configuration, or existing
 * Click Browse button on Node Details and browse into a suitable directory to store the node source code as well as generated object files etc. e.g. _C:\Users\kosmo\project\busmaster\maf_sensor_ 
 * Non-intuitive part: type the name of the desired .cpp file for the node source code, e.g. _maf_sensor.cpp_, then click Open on the file dialog, and click OK on the Node Details dialog
 * If done correctly, a new node editor window (e.g. titled e.g. _maf_sensor_) opens up with contents set to the newly created node template file 
-* The new node simulation file (.cpp file) contains only some boilerplate comments and #include directives - "exclamation mark" indicated next to checkbox warns that this file has not yet been compiled - right click the node and choose _build_ - if MinGW compiler is properly setup, the node should quickly compile and link into a .dll executable - exclamation point changes to green checkmark to indicate success status
+* The new node simulation file (.cpp file) contains only some boilerplate comments and #include directives - "exclamation mark" indicated next to checkbox warns that this file has not yet been compiled - right click the node and choose _build_ - if MinGW compiler is properly setup, the node should quickly compile and link into a .dll executable - exclamation point changes to green checkmark to indicate success status - see the Output Window for status "xxx.dll" created successfully.
 
-#### Adding simulation code
+#### Adding Timer Handler to simulation
+The node simulation editor window (or called *Function Editor*, to stay consistent with BM documentation) is divided into three panes. To help correspondence between this guide and the BM docs, will use the following designators:
+* Pane 1: the leftmost pane where the various Handlers, Events, and Global Variables are represented
+* Pane 2: displays the content of the .cpp source file
+* Pane 3: the editor window where code can be added or modified to a selected function
+
+To begin, add a Timer Handler, which will replicate the timed message functionality already available in the Transmit Window configuration. For this exercise, simulate periodic transmission of sensor measurement.
+* Right click _Timer Handlers_ in Pane 1 and choose _Add ..._ - enter Timer Handler Name (valid C code character e.g. "rel_humidity") and Timer Value of 500 (msec) - BM generates a new function name combining _OnTimer_ with Handler Name and numerical timing value
+* For this example, the new OnTimer_ function will generate a CAN message to broadcast the humidity measurement. Should be noted that transmitting a message is not a foregone conclusion, e.g. there may be periodic logic here to do other parts of the simulation processing that does not necessarily culminate in the immediate broadcast of a CAN message.
+* Add a global timer counter: click in _Global Variables_, then click into Editor Pane and enter the variable definition using proper C syntax i.e. `int timer_counter = 0;`
+* Click into `OnTimer_rel_humidity_500()` and enter 
+```
+timer_counter += 1;
+STCAN_MSG msg1;
+msg1.id = 0x469;
+msg1.data[0] = 0xa5;
+msg1.data[1] = timer_counter;
+SendMsg(msg1);
+```
+* After compiling the changes to the simulation module, connect to CAN bus to run it. The 0x469 message should be received by the eval board (and show up on the terminal window)
+
+Especially note that the value in data byte[1] is incremented at each periodic update. Congratulation on successful CAN node simulation!
+
+The editor built into BM is fairly crude, and requires knowledge of the BUSMASTER API functions - refer to API Reference and Examples sections under [ CAN | CAN Node Simulation ] chapter of BM user documentation. 
+
+#### Adding Message Handler to simulation
+Message Handlers allow any message visible to the node to be processed programmatically. 
+
+First of all, make sure the eval board is broadcasting a periodic message (the default example has the message with extended ID 0x100000A5 being broadcast at 500msec period, which should be evident in the BM Message Window.
+
+* Right click _Message Handlers_, and in _Based on_, select _Message ID_, and then in _Message ID:0x enter *100000A5*, click *Apply* and *Close*
+* Under Message Handlers click `OnMsgID_100000a5()` to bring the newly created function body into focus in the editor pane
+* Enter the following code:
+```
+Trace("RxMsg.id = %X  [0] %X  [1] %X\n", Rxmsg.id, Rxmsg.data[0], Rxmsg.data[1]);
+```
+* Compile the module and Connect to the bus. If the Trace Window is not visible, click the View ribbon expand Windows and click Trace Window
+
+
+
+*** Message Replay
+Message Replay can take a capture log from the CAN bus and re-generate messages of onto the bus. Sometimes this is superior to node simulation. For example, one might log some data on a real vehicle or piece of equipment, and then want to replay these values, with correct timing, into a test setup. Data could represent a drive-cycle or other equipment function cycle. If such data is available it can more straightfoward and practical than trying to program/simulate appropriate behavior of such equipment. There might be a module such as an ECU being tested that needs to be stimulated by a realistic time series data to represent e.g. a sensor measurement or other activity visible on the CAN bus. 
+
 
 
