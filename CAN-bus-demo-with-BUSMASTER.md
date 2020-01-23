@@ -50,6 +50,8 @@ For this example, enter a CAN message ID of 0x469. This message ID is chosen as 
 ### Node Simulation
 The previous section of this guide demonstrated the capability to generate messages on the CAN bus with designated repetition rate, or manually triggered by a user-configured hotkey. However, the content of transmitted message is essentially > static in nature. On an actual system, such as on a vehicle or industrial equipment, the content of the CAN message would typically convey some dynamic quantity such as a sensor measurement, or a commanded to set output drive of a controlled device such as fuel injector or other kind of actuator. This is where the value of BUSMASTER _node simulation_ capability becomes evident. 
 
+#### Setup
+
 * Disable any messages setup in the Transmission Message Window by unchecking their enable box, and close the window
 * Be sure BUSMASTER is not connected to the bus - click disconnect if necessary
 * Click _Node Simulation_ under Simulation Windows in the CAN ribbon to open the _Configure Simulated Systems_ window
@@ -58,12 +60,12 @@ The previous section of this guide demonstrated the capability to generate messa
 
 * In the _Simulated Systems_ window, one or more simulation modules can be added to the hierarchy under the top level _CAN Bus_ - click the green button with the **_plus_** sign to add a new simulation module to the test configuration
 
+* On Node Details dialog, enter the node name as it should appear under the hierarchy e.g. _maf_sensor_
+* Click Browse button on Node Details and browse into a suitable directory to store the node source code as well as generated object files etc. e.g. _C:\Users\kosmo\project\busmaster\maf_sensor_ 
+* Non-intuitive part: type the name of the desired .cpp file for the node source code, e.g. _maf_sensor.cpp_, then click Open on the file dialog, and click OK on the Node Details dialog
+* If done correctly, a new node editor window (e.g. titled e.g. _maf_sensor_) opens up with contents set to the newly created node template file 
+* The new node simulation file (.cpp file) contains only some boilerplate comments and #include directives - "exclamation mark" indicated next to checkbox warns that this file has not yet been compiled - right click the node and choose _build_ - if MinGW compiler is properly setup, the node should quickly compile and link into a .dll executable - exclamation point changes to green checkmark to indicate success status
 
-* Slightly awkward, but a _.cpp_ file must first be created - outside of BUSMASTER - choose (create) a suitable directory location in the Windows filesystem, and create an empty ASCII text file in which the .cpp node simulation code will be written e.g. _C:\Users\gneidermeier\project\busmaster\maf_sensor.cpp_
-* Give the new node a descriptive name (suggesting same name as .cpp file) and enter it in _Node Name_ e.g. _maf_sensor_
-
-
- 
-
+#### Adding simulation code
 
 
