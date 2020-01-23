@@ -1,12 +1,12 @@
-[BUSMASTER](https://rbei-etas.github.io/busmaster/) an Open Source Software tool to Simulate, Analyze and Test data bus systems such as CAN. 
+[BUSMASTER](https://rbei-etas.github.io/busmaster/) is an Open Source Software tool to Simulate, Analyze and Test data bus systems such as CAN. 
 
 BUSMASTER is [compatible](https://github.com/rbei-etas/busmaster/wiki/Hardware-support) with a variety of available CAN bus interface adapters, including the [PEAK-System Technik PCAN-USB Adapter](https://phytools.com/products/pcan-usb-adapter-isolated) which is being used in this tutorial series. The host environment for BUSMASTER is MS-Windows.
 
-BUSMASTER is a useful addition to the low-cost CAN bus tool box. BUSMASTER provides some functionality not available in the free [PcanView.exe](https://www.peak-system.com/produktcd/Tools/PCAN-View/PcanView.exe) such as support for J1939, signal database, and node simulation. 
+BUSMASTER is a useful addition to the low-cost CAN bus tool box. BUSMASTER provides some functionality not available in the free [PcanView.exe](https://www.peak-system.com/produktcd/Tools/PCAN-View/PcanView.exe) such as support for J1939 networks, signal database, and node simulation. 
 
-The current version of BUSMASTER at this time is 3.2.2.  Download it from [BUSMASTER home page](https://rbei-etas.github.io/busmaster/)
+The current version of BUSMASTER at this time is 3.2.2. Download it from [BUSMASTER home page](https://rbei-etas.github.io/busmaster/).
 
-This guide is intended to serve only as a supplement to the BUSMASTER user documentation, which can be found in the [PDF help file](https://github.com/rbei-etas/busmaster-documents/blob/master/help.pdf)
+This guide is intended to serve only as a supplement to the BUSMASTER user documentation, which can be found in the [PDF help file](https://github.com/rbei-etas/busmaster-documents/blob/master/help.pdf).
 
 
 ### Installation of GCC for node simulation
@@ -103,8 +103,10 @@ Trace("RxMsg.id = %X  [0] %X  [1] %X\n", Rxmsg.id, Rxmsg.data[0], Rxmsg.data[1])
 
 
 
+
 *** Message Replay
-Message Replay can take a capture log from the CAN bus and re-generate messages of onto the bus. Sometimes this is superior to node simulation. For example, one might log some data on a real vehicle or piece of equipment, and then want to replay these values, with correct timing, into a test setup. Data could represent a drive-cycle or other equipment function cycle. If such data is available it can more straightfoward and practical than trying to program/simulate appropriate behavior of such equipment. There might be a module such as an ECU being tested that needs to be stimulated by a realistic time series data to represent e.g. a sensor measurement or other activity visible on the CAN bus. 
+
+Message Replay can take a log of message data captured from CAN network, and re-generate messages of interest onto the bus. This is sometimes superior to node simulation, and is a premium feature found in commercial tools such as Vektor Canalyzer. For example, data could be logged on a real vehicle or piece of equipment, and then used at the test bench to replay those signals, with correct timing, into a test setup. Data could represent a drive-cycle or other equipment function cycle. If such data is available it is potentially more productive than trying to program/simulate appropriate behavior of such equipment. There might be a module such as an ECU being tested that needs to be stimulated by a realistic time series data to represent e.g. a sensor measurement or other activity visible on the CAN bus. 
 
 
 
