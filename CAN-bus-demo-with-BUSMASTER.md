@@ -51,15 +51,12 @@ For this example, enter a CAN message ID of 0x469. This message ID is chosen as 
 The previous section of this guide demonstrated the capability to generate messages on the CAN bus with designated repetition rate, or manually triggered by a user-configured hotkey. However, the content of transmitted message is essentially > static in nature. On an actual system, such as on a vehicle or industrial equipment, the content of the CAN message would typically convey some dynamic quantity such as a sensor measurement, or a commanded to set output drive of a controlled device such as fuel injector or other kind of actuator. This is where the value of BUSMASTER _node simulation_ capability becomes evident. 
 
 #### Setup
+A new simulation node can be setup as an entirely new configuration, or existing simulation files (.cpp source code) can be imported e.g. from some pre-existing BUSMASTER project. Node configuration setup is a [bit awkward](https://github.com/rbei-etas/busmaster/issues/898) so hopefully the following instructions will help to sidestep the potential pitfalls.
 
 * Disable any messages setup in the Transmission Message Window by unchecking their enable box, and close the window
 * Be sure BUSMASTER is not connected to the bus - click disconnect if necessary
 * Click _Node Simulation_ under Simulation Windows in the CAN ribbon to open the _Configure Simulated Systems_ window
-
-* Node configuration setup is a [bit awkward](https://github.com/rbei-etas/busmaster/issues/898) 
-
 * In the _Simulated Systems_ window, one or more simulation modules can be added to the hierarchy under the top level _CAN Bus_ - click the green button with the **_plus_** sign to add a new simulation module to the test configuration
-
 * On Node Details dialog, enter the node name as it should appear under the hierarchy e.g. _maf_sensor_
 * Click Browse button on Node Details and browse into a suitable directory to store the node source code as well as generated object files etc. e.g. _C:\Users\kosmo\project\busmaster\maf_sensor_ 
 * Non-intuitive part: type the name of the desired .cpp file for the node source code, e.g. _maf_sensor.cpp_, then click Open on the file dialog, and click OK on the Node Details dialog
