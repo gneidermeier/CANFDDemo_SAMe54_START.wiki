@@ -10,7 +10,7 @@ User documentation for BUSMASTER is found in the [PDF help file](https://github.
 
 
 ### Installation of GCC for node simulation
-BUSMASTER allows the user to add their own program code to simulate behavior of a specific device on the bus - this facility is known as _node simulation_. Vector Canalyzer users are already familiar with this capability if they have incorporated CAPL programs to automated their measurement setup. In BUSMASTER, node simulation is provided by hosting a limited C development environment based on the MinGW compiler toolchain. This capability is arguably the biggest > selling point of BUSMASTER, that is, as a very economical alternative to e.g. Vector Canalyzer or other comparable commercially available tools. Authoritative instructions for installation of MinGW using TDM-GCC Installer are found in the Help file, which should be available for reference while following this guide.
+BUSMASTER allows the user to add their own program code to simulate behavior of a specific device on the bus - this facility is known as _node simulation_. Vector Canalyzer users are already familiar with this capability if they have incorporated CAPL programs to automate their measurement setup. In BUSMASTER, node simulation is provided by hosting a limited C development environment based on the MinGW compiler toolchain. This capability is arguably the biggest > selling point of BUSMASTER, that is, as a very economical alternative to e.g. Vector Canalyzer or other comparable commercially available tools. Authoritative instructions for installation of MinGW using TDM-GCC Installer are found in the Help file, which should be available for reference while following this guide.
 
 Download the [TDM-GCC Installer](http://sourceforge.net/projects/tdm-gcc/files/TDM-GCC%20Installer/Previous/1.1309.0/tdm-gcc-4.8.1.exe/download) from the SourceForge link. Be sure to follow the installation instructions exactly.
 
@@ -48,5 +48,22 @@ For this example, enter a CAN message ID of 0x469. This message ID is chosen as 
 * Transmission messages can be added to the configuration and or modified while BUSMASTER is connected to the bus, however, it is necessary to _Disconnect_ before messages can be deleted 
 
 ### Node Simulation
-The previous section of this guide demonstrated the capability to generate > messages on the CAN bus with designated repetition rate, or manually triggered by a user-configured hotkey. However, the content of transmitted message is essentially > static in nature. On an actual system, such as on a vehicle or industrial equipment, the content of the CAN message would typically convey some dynamic quantity such as a sensor measurement, or a commanded to set output drive of a controlled device such as fuel injector or other kind of actuator. This is where the value of BUSMASTER _node simulation_ capability becomes evident. 
+The previous section of this guide demonstrated the capability to generate messages on the CAN bus with designated repetition rate, or manually triggered by a user-configured hotkey. However, the content of transmitted message is essentially > static in nature. On an actual system, such as on a vehicle or industrial equipment, the content of the CAN message would typically convey some dynamic quantity such as a sensor measurement, or a commanded to set output drive of a controlled device such as fuel injector or other kind of actuator. This is where the value of BUSMASTER _node simulation_ capability becomes evident. 
+
+* Disable any messages setup in the Transmission Message Window by unchecking their enable box, and close the window
+* Be sure BUSMASTER is not connected to the bus - click disconnect if necessary
+* Click _Node Simulation_ under Simulation Windows in the CAN ribbon to open the _Configure Simulated Systems_ window
+
+* Node configuration setup is a [bit awkward](https://github.com/rbei-etas/busmaster/issues/898) 
+
+* In the _Simulated Systems_ window, one or more simulation modules can be added to the hierarchy under the top level _CAN Bus_ - click the green button with the **_plus_** sign to add a new simulation module to the test configuration
+
+
+* Slightly awkward, but a _.cpp_ file must first be created - outside of BUSMASTER - choose (create) a suitable directory location in the Windows filesystem, and create an empty ASCII text file in which the .cpp node simulation code will be written e.g. _C:\Users\gneidermeier\project\busmaster\maf_sensor.cpp_
+* Give the new node a descriptive name (suggesting same name as .cpp file) and enter it in _Node Name_ e.g. _maf_sensor_
+
+
+ 
+
+
 
