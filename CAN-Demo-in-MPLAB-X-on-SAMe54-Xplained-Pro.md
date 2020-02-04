@@ -1,5 +1,8 @@
 SAMe54 Xplained Pro is supported in MPLAB X IDE. Sample projects are provided for a number of SAM and PIC32 series chips, including the SAM_e54. This guide will follow the setup of MPLAB X and bringing up the example software for demonstration of the CAN bus.
 
+Requirements
+At [the start of this tutorial series](https://github.com/gneidermeier/CANFDDemo_SAMe54_START/wiki/CAN-bus-demo-on-SAMe54-Xplained-Pro), a minimal CAN bus was connected between the SAMe54 board and the PC (Peak USB-CAN adapter). Please refer to appropriate section of that document to ensure that the CAN bus hardware is setup correctly.
+
 Setup
 My starting point for this activity was the [Microchip Developer Help website](https://microchipdeveloper.com/harmony3:same54-getting-started-training-module), specifically "Peripheral Libraries on SAM D5x/E5x" section. Open the web page and scroll down to "Software Tools" to find download links for _MPLAB X_ and _MPLAB XC32_.
 
@@ -36,10 +39,10 @@ Once the 3.0.27 pack is downloaded and installed, it can be confirmed by right c
 At this point (if the SAM_E54 board is powered and connected to host PC) it should be possible to run/debug the firmware ... choose "Debug->Debug Project"
 
 
+MONITORING CAN BUS
+Open the PCAN-View program and connect the CAN bus with default settings and 500kBit/s bitrate. 
+Open a terminal emulator program on the host, connect to the EDBG virtual COM port, and configure the session connection for 115200 bit/s. If configured properly, the menu text will be printed from the demo firmware on the e54 board.
 
+Press '1' to Transmit a CAN message (standard ID). Message ID is fixed at $469 and should be displayed in Receive pane of PCAN-View.
 
-
-
-
-
-
+Create a new message to transmit from PCAN-View. This needs to be a standard ID message for now (firmware on e54 is fixed to standard ID). Set the message for periodic transmission at e.g. 1000mS. Each press of '2' on the terminal emulator should display the text (ID and data byes) of the received message. 
