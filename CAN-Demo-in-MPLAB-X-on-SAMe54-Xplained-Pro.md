@@ -1,27 +1,30 @@
-SAMe54 Xplained Pro is supported in MPLAB X IDE. Sample projects are provided for a number of SAM and PIC32 series chips, including the SAM_e54. This guide will follow the setup of MPLAB X and bringing up the example software for demonstration of the CAN bus.
+## Introduction
+The [Microchip SAMe54 Xplained Pro](https://www.microchip.com/DevelopmentTools/ProductDetails/ATSAME54-XPRO) is a hardware platform for evaluation of SAM D5x and SAME5x MCUs. The [SAM E MCU](https://www.microchip.com/design-centers/32-bit/sam-32-bit-mcus/sam-e-mcus) is a family of MCUs based on 32-bit ARM Cortex M4 core introduced by Atmel, but now acquired and incorporated into the Microchip product line. The SAMe54 XP eval board is supported in [MPLAB X IDE](https://www.microchip.com/mplab/mplab-x-ide) with a variety of reference projects. This guide will follow the setup of MPLAB X and bringing up the example software for demonstration of the CAN bus.
 
-Requirements
-At [the start of this tutorial series](https://github.com/gneidermeier/CANFDDemo_SAMe54_START/wiki/CAN-bus-demo-on-SAMe54-Xplained-Pro), a minimal CAN bus was connected between the SAMe54 board and the PC (Peak USB-CAN adapter). Please refer to appropriate section of that document to ensure that the CAN bus hardware is setup correctly.
+## Requirements
+The intent of this document is to provide a quick guide to setup and configure the MPLAB environment and all required software tools to work with the SAMe54 XP - so no previous previous requirements are necessary.  
 
-Setup
-My starting point for this activity was the [Microchip Developer Help website](https://microchipdeveloper.com/harmony3:same54-getting-started-training-module), specifically "Peripheral Libraries on SAM D5x/E5x" section. Open the web page and scroll down to "Software Tools" to find download links for _MPLAB X_ and _MPLAB XC32_.
+_**Optional**_ - setup CAN bus. In [the introductory tutorial](https://github.com/gneidermeier/CANFDDemo_SAMe54_START/wiki/CAN-bus-demo-on-SAMe54-Xplained-Pro) of this series, a minimal CAN bus was connected between the SAMe54 XP and the PC using the [Peak System USB to CAN adapter](https://www.peak-system.com/PCAN-USB.199.0.html?&L=1). Please refer to appropriate section of that document to ensure that the CAN bus hardware and cabling is setup correctly.
 
-The following (Windows) installers were downloaded for MPLAB X and MPLAB XC32 (under "Software Tools"):
+## Setup
+### MPLAB-X
+Links to MPLAB-X and related software install packages will be found on the [Microchip Developer Help website](https://microchipdeveloper.com/harmony3:same54-getting-started-training-module), specifically "Peripheral Libraries on SAM D5x/E5x" section. Open the web page and scroll down to "Software Tools" to find download links for _MPLAB X_ and _MPLAB XC32_ installers.
+
+This guide was prepared in the Windows 10 environment, so the following installers were downloaded for MPLAB X and MPLAB XC32 (under "Software Tools"):
 - MPLABX-v5.30-windows-installer
 - xc32-v2.30-full-install-windows-installer
 
-Run the MPLABX installer, which upon completion will offer additional websites to additional downloads for additional downloads e.g. XC32 and MPLAB® Harmony v3
+Getting started: 
+ - run the MPLABX installer, which upon completion will offer additional websites to additional downloads for additional downloads e.g. XC32 and MPLAB® Harmony v3.
+ - after the MPLABX installation completes, run the installer for XC32. When prompted, select **Free mode**
 
-Install XC32 and select **Free mode**
+After completing MPLAB X and XC32 installs, the MPLAB Harmony Configurator plug-in should be installed. Detailed instructions can be found on [microchipdeveloper.com/harmony3:mhc-overview#install](https://microchipdeveloper.com/harmony3:mhc-overview#install) section of Microchip 
+Developer Help website. The plug-in is installed from within the MPLAB X IDE so be sure MPLAB X is installed first.
 
-Once MPLAB X is installed, launch and follow instructions to install MPLAB Harmony Configurator 3 (MHC3):
- - https://microchipdeveloper.com/harmony3:mhc-overview#install
+After installing the MPLAB Harmony Configurator (MHC3) plug-in, continue following instructions in the section [_Download MPLAB Harmony Framework_](https://microchipdeveloper.com/harmony3:mhc-overview). In the _Harmony Content Manager_ dialog box, set Framework Path to a suitable user directory (e.g. "C:\Users\gneidermeier\Microchip-MPLAB-Harmony"), and the remote URL for downloading should be set to [https://github.com/microchip-mplab-harmony](https://github.com/microchip-mplab-harmony).
 
-After installing MHC3, the next step is to download MPLAB Harmony Framework. 
-If MHC3 has been correctly installed, it should be accessible under **Tools > Embedded > MPLAB Harmony 3 Content Manager**
-In the _Harmony Content Manager_ dialog box, set Framework Path to a suitable user directory (e.g. "C:\Users\gneidermeier\Microchip-MPLAB-Harmony"), and the remote URL for downloading should be set to Microchip-MPLAB-Harmony on github.
+The Harmony Content Manager plug-in dialog should open with items _mhc_, _devpacks_, and _csp_ selected for download. Click download for these items (requires acceptance checkbox for software license to continue download).
 
-The Harmony Content Manager application should open and with items _mhc_, _devpacks_, and _csp_ selected for download. Click download for these items (requires acceptance checkbox for software license to continue download).
 
 Demo apps should be available downloaded into _Microchip-MPLAB-Harmony_ directory. In MPLAB X, try file open project e.g. "C:\...\Microchip-MPLAB-Harmony\csp\apps\can\can_normal_operation_blocking\firmware" (select 'sam_e54_xpro.X' and Open Project)
 
