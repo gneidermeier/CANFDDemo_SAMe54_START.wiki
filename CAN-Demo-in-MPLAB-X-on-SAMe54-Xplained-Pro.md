@@ -36,16 +36,15 @@ Underneath the MPLAB user directory hierarchy, the demo projects are organized a
 At this point, the 'can_demo_sam_e54_xpro' project should be open in MPLAB X IDE. However, it is possible that the DFP (Device Firmware Pack) loaded in the previous steps may actually be newer (and incompatible) with the DFP configured for the example project - the error message seen would be something like `load error: SAME54_DFP 3.0.27 is used in the configuration and it is not installed`.
 
 Follow these additional steps to install compatible DFP (Device Firmware Pack) version:
-* Right click "Project Properties -> Conf: [sam_e54_xpro]" ... under "Packs -> SAME54_DFP". My setup had SAME54_DFP v 3.1.43 installed. 
-* Close the Project Properties window, then open Tools -> Packs ... (Check for Updates) scroll down to _SAME54_DFP_, click *3.0.27 "Install"*
+* In MPLAB-X, open **[File | Project Properties]** and expand the hierarchy under **_Conf: [sam_e54_xpro]_**. In the _Packs_ pane, find _SAME54_DFP_. My setup had SAME54_DFP v3.1.43 installed by default. Close the Project Properties window to continue.
+* To install a new DFP pack version: in MPLAB-X IDE open **[Tools | Packs]**, click **_Check for Updates_**. The search box can be used e.g. search "same54" to locate _SAME54_DFP_ in the available packs. To install DFP 3.0.27 for the SAMe54-XP, click the **_Install_** hypertext to the right of the _3.0.27_ line item.
 
-Once the 3.0.27 pack is downloaded and installed, confirm the installation: 
-* right click project
-* choose Properties ... Packs->SAME54_DFP 
-Available device packs (DFPs) should indicate 3.0.27 is selected. 
+Once the 3.0.27 pack is downloaded and installed, open open **[File | Project Properties]**  to confirm installation of DFP 3.0.27. 
+
 Choose **Debug->Debug Project** to run/debug the firmware.
 
 ** MONITORING CAN BUS
+
 Open the PCAN-View program and connect the CAN bus with default settings and 500kBit/s bitrate. 
 Open a terminal emulator program on the host, connect to the EDBG virtual COM port, and configure the session connection for 115200 bit/s. If configured properly, the menu text will be printed from the demo firmware on the e54 board.
 
