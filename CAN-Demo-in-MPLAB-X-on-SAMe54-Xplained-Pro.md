@@ -2,9 +2,9 @@
 The [Microchip SAMe54 Xplained Pro](https://www.microchip.com/DevelopmentTools/ProductDetails/ATSAME54-XPRO) is a hardware platform for evaluation of SAM D5x and SAME5x MCUs. The [SAM E MCU](https://www.microchip.com/design-centers/32-bit/sam-32-bit-mcus/sam-e-mcus) is a family of MCUs based on 32-bit ARM Cortex M4 core introduced by Atmel, but now acquired and incorporated into the Microchip product line. The SAMe54 XP eval board is supported in [MPLAB X IDE](https://www.microchip.com/mplab/mplab-x-ide) with a variety of reference projects. This guide will follow the setup of MPLAB X and bringing up the example software for demonstration of the CAN bus.
 
 # Requirements
-The intent of this document is to provide a quick guide to setup and configure the MPLAB environment and all required software tools to work with the SAMe54 XP - so no previous previous requirements are necessary.  
+The intent of this specific document is to provide a quick guide to setup and configure the MPLAB environment and all required software tools to work with the SAMe54 XP - to that end, no previous previous requirements or setup are necessary. However, please follow instructions in my introductory guide to SAMe54 and CAN bus in order to run the demo code introduced later in the document. This guide definitely does NOT provide a beginner introduction to CAN bus.  
 
-_**Optional**_ - setup CAN bus. In [the introductory tutorial](https://github.com/gneidermeier/CANFDDemo_SAMe54_START/wiki/CAN-bus-demo-on-SAMe54-Xplained-Pro) of this series, a minimal CAN bus was connected between the SAMe54 XP and the PC using the [Peak System USB to CAN adapter](https://www.peak-system.com/PCAN-USB.199.0.html?&L=1). Please refer to appropriate section of that document to ensure that the CAN bus hardware and cabling is setup correctly.
+_**Optional**_ - setup CAN bus. In [the introductory tutorial](https://github.com/gneidermeier/CANFDDemo_SAMe54_START/wiki/CAN-bus-demo-on-SAMe54-Xplained-Pro) of this series, a minimal CAN bus was connected between the SAMe54 XP and the PC using the [Peak System USB to CAN adapter](https://www.peak-system.com/PCAN-USB.199.0.html?&L=1). Please refer to appropriate section of that document to ensure that the CAN bus hardware is properly connected and associated software tools are installed.
 
 # Setup
 ## MPLAB-X
@@ -37,17 +37,24 @@ At this point, the 'can_demo_sam_e54_xpro' project should be open in MPLAB X IDE
 
 Follow these additional steps to install compatible DFP (Device Firmware Pack) version:
 * In MPLAB-X, open **[File | Project Properties]** and expand the hierarchy under **_Conf: [sam_e54_xpro]_**. In the _Packs_ pane, find _SAME54_DFP_. My setup had SAME54_DFP v3.1.43 installed by default. Close the Project Properties window to continue.
-* To install a new DFP pack version: in MPLAB-X IDE open **[Tools | Packs]**, click **_Check for Updates_**. The search box can be used e.g. search "same54" to locate _SAME54_DFP_ in the available packs. To install DFP 3.0.27 for the SAMe54-XP, click the **_Install_** hypertext to the right of the _3.0.27_ line item.
+* To install a new DFP pack version: in MPLAB-X IDE select the menu item **[Tools | Packs]** to open the _Packs_ tab.  click **_Check for Updates_**. The search box can be used e.g. enter "same54" to locate _SAME54_DFP_ in the available packs. To install DFP 3.0.27 for the SAMe54-XP, click the **_Install_** hypertext to the right of the _3.0.27_ line item.
 
 Once the 3.0.27 pack is downloaded and installed, open open **[File | Project Properties]**  to confirm installation of DFP 3.0.27. 
 
-Choose **Debug->Debug Project** to run/debug the firmware.
+**MONITORING CAN BUS
 
-** MONITORING CAN BUS
+# Running/debugging the demo project in MPLAB X
+The CAN bus peripheral has several demo apps available - open the CAN-normal-operation-blocking project by browsing for it under the Microchip user directory e.g. _C:\...\Microchip-MPLAB-Harmony\_ and select the project file for SAM e54 Xplained-Pro **csp\apps\can\can_normal_operation_blocking\firmware\sam_e54_xpro.X** and click **Open Project**.
 
-Open the PCAN-View program and connect the CAN bus with default settings and 500kBit/s bitrate. 
-Open a terminal emulator program on the host, connect to the EDBG virtual COM port, and configure the session connection for 115200 bit/s. If configured properly, the menu text will be printed from the demo firmware on the e54 board.
+Choose **Debug->Debug Project** to build the project and flash the resulting firmware image to the device.
 
-Press '1' to Transmit a CAN message (standard ID). Message ID is fixed at $469 and should be displayed in Receive pane of PCAN-View.
+Open the **_PCAN-View_** program and connect to the CAN bus with default settings and 500kBit/s bitrate. 
+Open a terminal emulator program on the host PC and connect to the EDBG virtual COM port. In the terminal emulator setup, configure the session connection for 115200 bit/s (8-n-1-none on the other settings which is typically the default in terminal programs I use). 
 
-Create a new message to transmit from PCAN-View. This needs to be a standard ID message for now (firmware on e54 is fixed to standard ID). Set the message for periodic transmission at e.g. 1000mS. Each press of '2' on the terminal emulator should display the text (ID and data byes) of the received message. 
+The demo firmware prints the text of its menu options to the serial port, which should be seen on the terminal emulator if configured properly. 
+
+Transmit test:
+With PCAN-View open, connected to the CAN bus and configured for 500kbs, press '1' to transmit a CAN message from the SAMe54,  standard 11-bit CAN ID $469. Message should be displayed in Receive pane of _PCAN-View_ - transmit test can be repeated, with PCAN-View updating message count and timestamp each time it receives the repeated message transmission. 
+
+Receive test:
+Create a new message to transmit from PCAN-View. This needs to be a standard ID message for now (firmware on e54 is fixed to standard ID). Set the message for periodic transmission at e.g. 1000mS. Each press of '2' on the terminal emulator keyboard should display the content (ID and data byes) of the received message. 
