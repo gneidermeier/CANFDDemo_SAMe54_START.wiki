@@ -27,12 +27,12 @@ After installing the MPLAB Harmony Configurator (MHC3) plug-in, continue followi
 
 The Harmony Content Manager plug-in dialog should open with items _mhc_, _devpacks_, and _csp_ selected for download. Click download for these items (requires acceptance checkbox for software license to continue download).
 
-# Opening a demo project in MPLAB X
+## Opening a demo project in MPLAB X
 Open a project in MPLAB X IDE by selecting _Open Project_ from under the _File_ menu. Demo apps should be available downloaded into _Microchip-MPLAB-Harmony_ directory (this would be the _**user directory**_ that was setup in the _Harmony Content Manager_ plugin installation). In MPLAB X Open Project dialog, try browsing to the MPLAB _**user directory**_ e.g. _C:\Users\gneidermeier\Microchip-MPLAB-Harmony\csp\apps_. 
 
 Underneath the MPLAB user directory hierarchy, the demo projects are organized according to peripheral module e.g. _Microchip-MPLAB-Harmony\csp\apps\can_. The CAN bus peripheral has several demo apps available - open the > CAN-normal-operation-blocking project e.g. _C:\...\Microchip-MPLAB-Harmony\csp\apps\can\can_normal_operation_blocking\firmware_, select the project file for SAM e54 Xplained-Pro, (**sam_e54_xpro.X**) and click **Open Project**.
 
-# Setting Device Firmware Pack
+## Setting Device Firmware Pack
 At this point, the 'can_demo_sam_e54_xpro' project should be open in MPLAB X IDE. However, it is possible that the DFP (Device Firmware Pack) loaded in the previous steps may actually be newer (and incompatible) with the DFP configured for the example project - the error message seen would be something like `load error: SAME54_DFP 3.0.27 is used in the configuration and it is not installed`.
 
 Follow these additional steps to install compatible DFP (Device Firmware Pack) version:
@@ -51,8 +51,8 @@ Open a terminal emulator program on the host PC and connect to the EDBG virtual 
 
 The demo firmware prints the text of its menu options to the serial port, which should be seen on the terminal emulator if configured properly. 
 
-Transmit test:
+##Transmit test
 With PCAN-View open, connected to the CAN bus and configured for 500kbs, press '1' to transmit a CAN message from the SAMe54,  standard 11-bit CAN ID $469. Message should be displayed in Receive pane of _PCAN-View_ - transmit test can be repeated, with PCAN-View updating message count and timestamp each time it receives the repeated message transmission. 
 
-Receive test:
+##Receive test
 Create a new message to transmit from PCAN-View. This needs to be a standard ID message for now (firmware on e54 is fixed to standard ID). Set the message for periodic transmission at e.g. 1000mS. Each press of '2' on the terminal emulator keyboard should display the content (ID and data byes) of the received message. 
