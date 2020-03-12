@@ -7,14 +7,13 @@ The intent of this specific document is to provide a quick guide to setup and co
 _**Optional**_ - setup CAN bus. In [the introductory tutorial](https://github.com/gneidermeier/CANFDDemo_SAMe54_START/wiki/CAN-bus-demo-on-SAMe54-Xplained-Pro) of this series, a minimal CAN bus was connected between the SAMe54 XP and the PC using the [Peak System USB to CAN adapter](https://www.peak-system.com/PCAN-USB.199.0.html?&L=1). Please refer to appropriate section of that document to ensure that the CAN bus hardware is properly connected and associated software tools are installed.
 
 # Setup
-## MPLAB-X
 Links to MPLAB-X and related software install packages will be found on the [Microchip Developer Help website](https://microchipdeveloper.com/harmony3:same54-getting-started-training-module), specifically "Peripheral Libraries on SAM D5x/E5x" section. Open the web page and scroll down to "Software Tools" (under >Materials) to find download links for _MPLAB X_ and _MPLAB XC32_ installers.
 
 This guide was prepared in support of the Windows 10 environment, so the following installers were downloaded for MPLAB X and MPLAB XC32 (under "Software Tools"):
 - MPLABX-v5.30-windows-installer
 - xc32-v2.30-full-install-windows-installer
 
-Getting started: 
+## Install MPLAB-X
  - run the MPLABX installer, which upon completion will offer additional websites to additional downloads for additional downloads e.g. XC32 and MPLAB® Harmony v3.
  - after the MPLABX installation completes, run the installer for XC32. When prompted, select **Free mode**
 
