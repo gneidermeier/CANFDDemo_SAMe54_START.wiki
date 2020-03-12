@@ -19,32 +19,33 @@ Getting started:
  - after the MPLABX installation completes, run the installer for XC32. When prompted, select **Free mode**
 
 ## MPLAB Harmony Configurator (MHC3) plugin
-After completing MPLAB X and XC32 installs, the MPLAB Harmony Configurator plug-in should be installed. Detailed instructions can be found on [microchipdeveloper.com/harmony3:mhc-overview#install](https://microchipdeveloper.com/harmony3:mhc-overview#install) section of Microchip 
-Developer Help website. The plug-in is installed from within the MPLAB X IDE, so be sure MPLAB X is installed first.
+After completing MPLAB X and XC32 installs, the MPLAB Harmony Configurator (MHC3) plug-in should be installed. Detailed instructions can be found on [microchipdeveloper.com/harmony3:mhc-overview#install](https://microchipdeveloper.com/harmony3:mhc-overview#install) section of Microchip 
+Developer Help website. The plug-in is installed from within the MPLAB X IDE, so be sure MPLAB X is installed first. (Note: the online instructions are fairly clear that Harmony Configurator 3 is to be installed and not the previous version 2)
 
 ## MPLAB Harmony Framework
-After installing the MPLAB Harmony Configurator (MHC3) plug-in, continue following instructions in the section [_Download MPLAB Harmony Framework_](https://microchipdeveloper.com/harmony3:mhc-overview). In the _Harmony Content Manager_ dialog box, set **Framework Path** to a suitable user directory (e.g. _C:\Users\gneidermeier\Microchip-MPLAB-Harmony_). The remote URL for downloading should be set to [https://github.com/microchip-mplab-harmony](https://github.com/microchip-mplab-harmony).
+After installing the MPLAB Harmony Configurator (MHC3) plug-in, continue following instructions in the section [_Download MPLAB Harmony Framework_](https://microchipdeveloper.com/harmony3:mhc-overview). In the _Harmony Content Manager_ dialog box, be sure that **Framework Path** is set to a suitable _**user directory**_ (e.g. _C:\Users\gneidermeier\Microchip-MPLAB-Harmony_). The remote URL for downloading should be set to [https://github.com/microchip-mplab-harmony](https://github.com/microchip-mplab-harmony).
 
 The Harmony Content Manager plug-in dialog should open with items _mhc_, _devpacks_, and _csp_ selected for download. Click download for these items (requires acceptance checkbox for software license to continue download).
 
+# Opening a demo project in MPLAB X
+Open a project in MPLAB X IDE by selecting _Open Project_ from under the _File_ menu. Demo apps should be available downloaded into _Microchip-MPLAB-Harmony_ directory (this would be the _**user directory**_ that was setup in the _Harmony Content Manager_ plugin installation). In MPLAB X Open Project dialog, try browsing to the MPLAB _**user directory**_ e.g. _C:\Users\gneidermeier\Microchip-MPLAB-Harmony\csp\apps_. 
 
-Demo apps should be available downloaded into _Microchip-MPLAB-Harmony_ directory. In MPLAB X, try file open project e.g. "C:\...\Microchip-MPLAB-Harmony\csp\apps\can\can_normal_operation_blocking\firmware" (select 'sam_e54_xpro.X' and Open Project)
+Underneath the MPLAB user directory hierarchy, the demo projects are organized according to peripheral module e.g. _Microchip-MPLAB-Harmony\csp\apps\can_. The CAN bus peripheral has several demo apps available - open the > CAN-normal-operation-blocking project e.g. _C:\...\Microchip-MPLAB-Harmony\csp\apps\can\can_normal_operation_blocking\firmware_, select the project file for SAM e54 Xplained-Pro, (**sam_e54_xpro.X**) and click **Open Project**.
 
-Setting Device Firmware Pack
-At this point, the 'can_demo_sam_e54_xpro' project should be open in MPLAB X IDE. However, it is possible that the DFP (Device Firmware Pack) loaded in the previous steps may actually be newer (and incompatible) with the DFP configured for the example project - the error message seen would be something like `load error: SAME54_DFP 3.0.27 is used in the configuration and it is not installed`
+# Setting Device Firmware Pack
+At this point, the 'can_demo_sam_e54_xpro' project should be open in MPLAB X IDE. However, it is possible that the DFP (Device Firmware Pack) loaded in the previous steps may actually be newer (and incompatible) with the DFP configured for the example project - the error message seen would be something like `load error: SAME54_DFP 3.0.27 is used in the configuration and it is not installed`.
 
-Follow the additional steps to install compatible DFP (Device Firmware Pack) version:
+Follow these additional steps to install compatible DFP (Device Firmware Pack) version:
+* Right click "Project Properties -> Conf: [sam_e54_xpro]" ... under "Packs -> SAME54_DFP". My setup had SAME54_DFP v 3.1.43 installed. 
+* Close the Project Properties window, then open Tools -> Packs ... (Check for Updates) scroll down to _SAME54_DFP_, click *3.0.27 "Install"*
 
-Right click "Project Properties -> Conf: [sam_e54_xpro]" ... under "Packs -> SAME54_DFP". My setup had SAME54_DFP v 3.1.43 installed. 
+Once the 3.0.27 pack is downloaded and installed, confirm the installation: 
+* right click project
+* choose Properties ... Packs->SAME54_DFP 
+Available device packs (DFPs) should indicate 3.0.27 is selected. 
+Choose **Debug->Debug Project** to run/debug the firmware.
 
-Close the Project Properties window, then open Tools -> Packs ... (Check for Updates) scroll down to _SAME54_DFP_, click *3.0.27 "Install"*
-
-Once the 3.0.27 pack is downloaded and installed, it can be confirmed by right click project, choose Properties ... Packs->SAME54_DFP ... available DFPs should indicate 3.0.27 is selected.
-
-At this point (if the SAM_E54 board is powered and connected to host PC) it should be possible to run/debug the firmware ... choose "Debug->Debug Project"
-
-
-MONITORING CAN BUS
+** MONITORING CAN BUS
 Open the PCAN-View program and connect the CAN bus with default settings and 500kBit/s bitrate. 
 Open a terminal emulator program on the host, connect to the EDBG virtual COM port, and configure the session connection for 115200 bit/s. If configured properly, the menu text will be printed from the demo firmware on the e54 board.
 
