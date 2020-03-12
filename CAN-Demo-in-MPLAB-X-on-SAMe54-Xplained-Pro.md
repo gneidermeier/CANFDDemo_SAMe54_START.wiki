@@ -41,10 +41,8 @@ Follow these additional steps to install compatible DFP (Device Firmware Pack) v
 
 Once the 3.0.27 pack is downloaded and installed, open open **[File | Project Properties]**  to confirm installation of DFP 3.0.27. 
 
-**MONITORING CAN BUS
-
-# Running/debugging the demo project in MPLAB X
-The CAN bus peripheral has several demo apps available - open the CAN-normal-operation-blocking project by browsing for it under the Microchip user directory e.g. _C:\...\Microchip-MPLAB-Harmony\_ and select the project file for SAM e54 Xplained-Pro **csp\apps\can\can_normal_operation_blocking\firmware\sam_e54_xpro.X** and click **Open Project**.
+# Running/debugging demo project
+There are several demo apps available to demonstrate the CAN bus. Locate the CAN-normal-operation-blocking project by browsing for it under the Microchip user directory e.g. _C:\...\Microchip-MPLAB-Harmony\_. Open the project by selecting project file for SAM e54 Xplained-Pro **csp\apps\can\can_normal_operation_blocking\firmware\sam_e54_xpro.X** and clicking **Open Project**.
 
 Choose **Debug->Debug Project** to build the project and flash the resulting firmware image to the device.
 
